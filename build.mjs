@@ -1,0 +1,171 @@
+import { build } from "esbuild";
+import {
+  readFileSync as read,
+  mkdirSync,
+  readdirSync,
+  writeFileSync as write,
+} from "node:fs";
+import { createHash } from "node:crypto";
+import { home, prices, faq, header, nav } from "./src/ui.js";
+import { fares, txt } from "./src/common.js";
+const base =
+  process.env.SITE_ORIGIN || "https://xe-hatung.xehopdonghatung.workers.dev";
+const hash = (b) => createHash("sha256").update(b).digest("hex").slice(0, 16);
+const assets = {};
+function add(path, body, mime) {
+  const b = Buffer.from(body);
+  assets[path] = [mime, b.toString("base64"), '"' + hash(b) + '"'];
+}
+mkdirSync("dist", { recursive: true });
+const mimes = {
+  css: "text/css; charset=utf-8",
+  webmanifest: "application/manifest+json",
+  png: "image/png",
+  webp: "image/webp",
+  woff2: "font/woff2",
+};
+for (const p of readdirSync("public", { recursive: true })) {
+  const type = mimes[p.split(".").at(-1)];
+  if (type) add("/" + p, read("public/" + p), type);
+}
+const js = "application/javascript; charset=utf-8";
+for (const n of ["client", "admin", "qr"]) {
+  const r = await build({
+    ...(n === "qr"
+      ? {
+          stdin: {
+            contents: "import qr from 'qrcode';window.QRCode=qr",
+            resolveDir: process.cwd(),
+          },
+        }
+      : { entryPoints: ["src/" + n + ".js"] }),
+    minify: true,
+    write: false,
+    bundle: true,
+    platform: "browser",
+    target: ["safari15", "chrome95"],
+  });
+  add("/" + n + ".js", r.outputFiles[0].contents, js);
+}
+const iconSheet = read("src/icons.svg", "utf8");
+function page(path, body, title, desc) {
+  const admin = path === "/quan-tri";
+  const company = {
+    "@type": "LocalBusiness",
+    "@id": base + "/#hatung",
+    name: "Hà Tùng Xe Hợp Đồng",
+    telephone: "+84522037037",
+    url: base + "/",
+    logo: base + "/img/icon-512.png",
+    image: base + "/img/coast.webp",
+    areaServed: [
+      "Phan Rang",
+      "Khánh Hòa",
+      "Lâm Đồng",
+      "Bình Thuận",
+      "Vĩnh Hy",
+      "Cam Ranh",
+    ],
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "62/1 Hải Thượng Lãn Ông, TDP 21",
+      addressLocality: "Phường Phan Rang",
+      addressRegion: "Khánh Hòa",
+      addressCountry: "VN",
+    },
+    openingHours: "Mo-Su 00:00-23:59",
+  };
+  const structured = {
+    "@context": "https://schema.org",
+    "@graph": [
+      company,
+      {
+        "@type": "Service",
+        provider: { "@id": company["@id"] },
+        name: "Đưa đón sân bay Cam Ranh và xe du lịch Phan Rang",
+        url: base + path,
+        ...(path === "/bang-gia"
+          ? {
+              offers: fares.flatMap((r) =>
+                [5, 7].map((n, i) => ({
+                  "@type": "Offer",
+                  name: r[0] + " đi " + r[1] + " • xe " + n + " chỗ",
+                  price: r[i + 2],
+                  priceCurrency: "VND",
+                })),
+              ),
+            }
+          : {}),
+      },
+      ...(path === "/"
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: faq.map(([name, text]) => ({
+                "@type": "Question",
+                name,
+                acceptedAnswer: { "@type": "Answer", text },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+  const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${txt(title)}</title><meta name="description" content="${txt(desc)}"><meta name="theme-color" content="#042344"><link rel="icon" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/icon-192.png"><link rel="stylesheet" href="/app.css"><link rel="preload" href="/latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/vi.woff2" as="font" type="font/woff2" crossorigin>${admin ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${base + path}"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta property="og:locale" content="vi_VN"><meta property="og:type" content="website"><meta property="og:title" content="${txt(title)}"><meta property="og:description" content="${txt(desc)}"><meta property="og:image" content="${base}/img/coast.webp"><meta property="og:url" content="${base + path}"><script type="application/ld+json">${JSON.stringify(structured)}</script>`}
+<script defer src="/qr.js"></script><script defer src="/${admin ? "admin" : "client"}.js"></script></head><body class="${admin ? "admin" : "guest"}">${iconSheet}${header}<main>${body}</main>${admin ? "" : nav}<dialog></dialog><div role="status" id="snack"></div></body></html>`;
+  add(path, html, "text/html; charset=utf-8");
+}
+page(
+  "/",
+  home,
+  "Xe sân bay Cam Ranh – Phan Rang & xe du lịch | Hà Tùng",
+  "Đặt xe riêng 5 hoặc 7 chỗ từ sân bay Cam Ranh đi Phan Rang, Ninh Chữ, Vĩnh Hy. Tra 85 tuyến xe du lịch Hà Tùng. Gọi 0522 037 037.",
+);
+page(
+  "/bang-gia",
+  prices,
+  "Bảng giá 85 tuyến xe 5 và 7 chỗ | Hà Tùng Phan Rang",
+  "Tìm giá xe riêng từ Phan Rang, Vĩnh Hy, Ninh Chữ, Nha Trang và sân bay Cam Ranh. Chọn tuyến và đặt xe Hà Tùng trực tuyến.",
+);
+page(
+  "/quan-tri",
+  '<p class="wrap">Đang mở trang điều hành…</p>',
+  "Điều hành Hà Tùng",
+  "Quản trị chuyến xe",
+);
+add(
+  "/robots.txt",
+  "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /quan-tri\nSitemap: " +
+    base +
+    "/sitemap.xml\n",
+  "text/plain; charset=utf-8",
+);
+add(
+  "/sitemap.xml",
+  '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    ["/", "/bang-gia"]
+      .map((p) => "<url><loc>" + base + p + "</loc></url>")
+      .join("") +
+    "</urlset>",
+  "application/xml",
+);
+const list = Object.keys(assets).filter(
+  (p) => !["/quan-tri", "/admin.js", "/robots.txt", "/sitemap.xml"].includes(p),
+);
+add(
+  "/sw.js",
+  read("src/sw.js", "utf8")
+    .replace("__LIST__", JSON.stringify(list))
+    .replace("__VERSION__", hash(JSON.stringify(assets))),
+  js,
+);
+write("dist/assets.json", JSON.stringify(assets));
+await build({
+  entryPoints: ["src/worker.js"],
+  outfile: "dist/worker.mjs",
+  bundle: true,
+  format: "esm",
+  minify: true,
+  platform: "browser",
+  target: "es2022",
+});
