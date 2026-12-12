@@ -1,0 +1,36 @@
+{
+  "id": "/",
+  "name": "Hà Tùng Xe Hợp Đồng",
+  "short_name": "Hà Tùng",
+  "description": "Tra giá, đặt xe sân bay và du lịch Phan Rang",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#042344",
+  "background_color": "#f1f5fa",
+  "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tra bảng giá",
+      "url": "/bang-gia"
+    },
+    {
+      "name": "Chuyến đi",
+      "url": "/#trips"
+    }
+  ]
+}
