@@ -1,3 +1,4 @@
+import { farePage, pageSize, placeholder } from "./fare-table.js";
 import {
   fares,
   airport,
@@ -19,7 +20,6 @@ import {
   questions,
   times,
   linkMap,
-  priceRows,
   blank,
 } from "./ui.js";
 const $ = (s) => document.querySelector(s),
@@ -39,7 +39,9 @@ let trip = {
     returnTime: "",
     pax: 1,
   },
-  group = "",
+  group = "featured",
+  query = "",
+  start = 0,
   last = "",
   booked,
   promptInstall,
@@ -152,17 +154,40 @@ function setRoute(a, b) {
   updateTrip();
 }
 function list() {
-  const rows = search(
-    $("#q").value,
-    fares.filter((r) => !group || r[0] === group),
-  );
-  $("#results").innerHTML =
-    priceRows(rows) ||
-    blank("Chưa có giá cho tuyến này. Liên hệ để được báo giá.");
-  $("#count").textContent = rows.length + " tuyến · Giá một chiều theo xe";
+  const q = $("#q");
+  q.value = query;
+  q.placeholder = placeholder(group);
+  q.setAttribute("aria-label", q.placeholder);
+  $(".hp-clear").hidden = !query;
+  $("#results").innerHTML = farePage(group, query, start);
   $$("[data-group]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.group === group)),
+    b.setAttribute(
+      "aria-pressed",
+      String(
+        b.dataset.group === group && (group !== "featured" || !query.trim()),
+      ),
+    ),
   );
+}
+function filterList({ group: nextGroup, list: action }) {
+  const paging = action === "prev" || action === "next";
+  if (paging)
+    start = Math.max(0, start + (action === "prev" ? -pageSize : pageSize));
+  else {
+    start = 0;
+    if (nextGroup) group = nextGroup;
+    if (action === "all" || action === "broaden") group = "all";
+    if (action === "featured") group = "featured";
+    if (action !== "broaden") query = "";
+  }
+  list();
+  if (action === "clear") $("#q").focus({ preventScroll: true });
+  else if (!nextGroup) {
+    const follow = paging && $(`[data-list="${action}"]:enabled`);
+    (follow || $(".hp-fare") || $("#results button"))?.focus({
+      preventScroll: true,
+    });
+  }
 }
 function pair(t = trip, edit = true) {
   return `<div class="pair"><div class="pins"><i></i>${I("map-pin")}</div><div><div class="stop"><b>${t.pickup}</b></div><div class="stop"><b>${t.drop}</b></div></div>${edit ? `<button class="link" data-act="edit">${I("pencil")} Sửa</button>` : ""}</div>`;
@@ -183,11 +208,16 @@ const field = (
   required = true,
 ) =>
   `<label class="field">${label}<input type="${type}" name="${key}" placeholder="${placeholder}" maxlength="${max}" value="${txt(trip[key])}" ${required ? "required" : ""} autocomplete="${key === "name" ? "name" : key === "phone" ? "tel" : "off"}"></label>`;
+function vehicleChoice() {
+  if (!prices || trip.tripType !== "one")
+    return `<div class="row"><b>Xe ${trip.car} chỗ · ${trip.tripType === "one" ? "Một chiều" : "Khứ hồi"}</b><button class="link" data-act="cars">Đổi xe ${I("chevron-right")}</button></div>`;
+  return `<div role="group" aria-label="Chọn xe một chiều" class="hp-models">${[5, 7].map((car, k) => `<button class="hp-model" data-model="${car}" aria-pressed="${+trip.car === car}"><img src="/img/${car}.webp" alt=""><span>Xe ${car} chỗ</span><strong>${money(fare()[k + 2])}</strong></button>`).join("")}</div>`;
+}
 function form() {
   const air = trip.pickup === airport || trip.drop === airport;
   trip.pax = Math.min(trip.pax, +trip.car - 1);
   if (!air) trip.flight = "";
-  return `<div class="box">${pair()}${times()}${trip.tripType === "round" ? times("return") : ""}<div class="row"><b>Xe ${trip.car} chỗ · ${trip.tripType === "one" ? "Một chiều" : "Khứ hồi"}</b><button class="link" data-act="cars">Đổi xe ${I("chevron-right")}</button></div></div><h2>Thông tin đón khách</h2><form id="order" class="stack"><div class="box stack">${field("name", "Họ và tên", "Tên người đi", "text", 75)}${field("phone", "Số điện thoại", "Số liên hệ khi đón", "tel", 30)}${air ? field("flight", "Mã chuyến bay (nếu có)", "Ví dụ VN1340", "text", 40, false) : ""}${field("from", trip.pickup === airport ? "Điểm hẹn tại sân bay" : "Địa chỉ đón", trip.pickup === airport ? "Ga quốc nội hoặc quốc tế" : "Số nhà, đường hoặc tên khách sạn")}${field("to", "Địa chỉ trả khách", trip.drop === airport ? "Ga quốc nội hoặc quốc tế" : "Số nhà, đường hoặc tên khách sạn")}<div class="row"><b>Số khách</b><div class="row stepper"><button type="button" data-act="minus" aria-label="Giảm số khách">−</button><b id="pax">${trip.pax}</b><button type="button" data-act="plus" aria-label="Tăng số khách">+</button></div></div><label class="field">Ghi chú (nếu có)<textarea name="note" maxlength="155" rows="2" placeholder="Hành lý, ghế trẻ em, điểm dừng…">${txt(trip.note)}</textarea></label></div><div class="box stack"><div class="row"><b>Giá chuyến đi</b><strong class="total">${money(price())}</strong></div><label class="consent"><input type="checkbox" required><span>Tôi đồng ý để Hà Tùng lưu thông tin và chuyển đến bộ phận điều xe qua Telegram để xử lý chuyến đi. <button type="button" data-act="privacy"><u>Xem chi tiết</u></button></span></label><p class="error" role="alert" id="error"></p><button class="primary" type="submit">Gửi yêu cầu đặt xe ${I("arrow-right")}</button><p class="center">Hà Tùng sẽ gọi lại để xác nhận.</p></div></form>`;
+  return `<div class="box">${pair()}${times()}${trip.tripType === "round" ? times("return") : ""}${vehicleChoice()}</div><h2>Thông tin đón khách</h2><form id="order" class="stack"><div class="box stack">${field("name", "Họ và tên", "Tên người đi", "text", 75)}${field("phone", "Số điện thoại", "Số liên hệ khi đón", "tel", 30)}${air ? field("flight", "Mã chuyến bay (nếu có)", "Ví dụ VN1340", "text", 40, false) : ""}${field("from", trip.pickup === airport ? "Điểm hẹn tại sân bay" : "Địa chỉ đón", trip.pickup === airport ? "Ga quốc nội hoặc quốc tế" : "Số nhà, đường hoặc tên khách sạn")}${field("to", "Địa chỉ trả khách", trip.drop === airport ? "Ga quốc nội hoặc quốc tế" : "Số nhà, đường hoặc tên khách sạn")}<div class="row"><b>Số khách</b><div class="row stepper"><button type="button" data-act="minus" aria-label="Giảm số khách">−</button><b id="pax">${trip.pax}</b><button type="button" data-act="plus" aria-label="Tăng số khách">+</button></div></div><label class="field">Ghi chú (nếu có)<textarea name="note" maxlength="155" rows="2" placeholder="Hành lý, ghế trẻ em, điểm dừng…">${txt(trip.note)}</textarea></label></div><div class="box stack"><div class="row"><b>Giá chuyến đi</b><strong class="total">${money(price())}</strong></div><label class="consent"><input type="checkbox" required><span>Tôi đồng ý để Hà Tùng lưu thông tin và chuyển đến bộ phận điều xe qua Telegram để xử lý chuyến đi. <button type="button" data-act="privacy"><u>Xem chi tiết</u></button></span></label><p class="error" role="alert" id="error"></p><button class="primary" type="submit">Gửi yêu cầu đặt xe ${I("arrow-right")}</button><p class="center">Hà Tùng sẽ gọi lại để xác nhận.</p></div></form>`;
 }
 const privacy = `<div class="stack"><p>Hà Tùng dùng tên, số điện thoại, địa điểm và lịch trình để báo giá, xác nhận, phân công tài xế và đối soát. Đơn được lưu trong hệ thống Cloudflare và gửi vào kênh Telegram của bộ phận điều xe.</p><p>Thiết bị lưu mã ngẫu nhiên để tra cứu lịch sử. Chọn “Quên lịch sử trên máy” nếu dùng chung điện thoại. Để yêu cầu sửa hoặc xóa thông tin, gọi 0522 037 037.</p><p>Khi bạn mở Google Maps, hai địa danh của tuyến sẽ được chuyển sang Google. Mã QR được tạo ngay trên máy. Hà Tùng không yêu cầu mã OTP hay mật khẩu ngân hàng.</p></div>`;
 const setup = `<div class="box stack"><h2>Thêm Hà Tùng vào màn hình chính</h2><button class="primary" id="install" data-act="install" ${promptInstall ? "" : "hidden"}>${I("download")} Cài ứng dụng</button><p><b>Android</b> · Mở trang này bằng Chrome, chạm ⋮ rồi chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”.</p><p><b>iPhone</b> · Mở bằng Safari, chọn Chia sẻ rồi “Thêm vào Màn hình chính”.</p><p>Nếu đang dùng Zalo hoặc Facebook, hãy mở bằng trình duyệt của máy. Cần kết nối mạng để gửi đơn và cập nhật trạng thái.</p></div>`;
@@ -214,6 +244,10 @@ function card(t) {
   return `<div class="box stack"> <div class="row"><span class="pill">${statusName[t.status]}</span><b>${money(t.price)}</b></div>${pair(t, false)}${info(t)}<p>Mã chuyến<br><code>${t.id}</code></p><div class="row"><button class="link" data-copy="${t.id}">${I("copy")} Sao chép mã</button>${linkMap(t.pickup, t.drop)}</div>${t.paid ? '<b class="success">Đã thu tiền</b>' : t.price && ["confirmed", "running", "done"].includes(t.status) ? `<button class="line" data-qr="${t.id}">${I("credit-card")} Thanh toán VietQR</button>` : ""}<button class="line" data-repeat="${fares.findIndex((r) => r[0] === t.pickup && r[1] === t.drop)}">Đặt lại tuyến</button></div>`;
 }
 function receipt() {
+  if (booked.test)
+    return (
+      card(booked) + '<a href="/bang-gia" class="primary">Quay lại bảng giá</a>'
+    );
   return `<div class="box stack"><h2 class="success">${I("circle-check")} Đã tiếp nhận yêu cầu</h2><p>${booked.delivery === "sent" ? "Hà Tùng sẽ gọi lại để xác nhận. Hãy lưu mã chuyến để tra cứu." : "Đơn đã được lưu, nhưng chưa xác nhận được thông báo tới điều xe. Vui lòng gọi 0522 037 037 và đọc mã chuyến. Không cần gửi lại."}</p>${call}</div>${card(booked)}<a href="/#trips" class="primary">Xem chuyến đi</a>`;
 }
 let lookup = {};
@@ -281,7 +315,7 @@ function view() {
   }
   if (html)
     main.innerHTML =
-      lead(title, v === "book" ? "cars" : "back") +
+      lead(title, v === "book" && !prices ? "cars" : "back") +
       `<div class="wrap narrow">${html}</div>`;
   else if (last || !main.children.length) main.innerHTML = base;
   last = v;
@@ -291,7 +325,16 @@ function view() {
     else a.removeAttribute("aria-current");
   });
   if ($("#q")) {
-    $("#q").oninput = list;
+    const q = $("#q");
+    q.oninput = () => {
+      query = q.value;
+      start = 0;
+      list();
+    };
+    q.onkeydown = (e) => {
+      if (e.key === "Enter") q.blur();
+      if (e.key === "Escape") filterList({ list: "clear" });
+    };
     list();
   }
   if ($("#records")) historyList();
@@ -358,9 +401,16 @@ document.addEventListener("click", async (e) => {
           blank("Chiều ngược lại chưa niêm yết. Nhắn Hà Tùng để hỏi giá."),
         );
     }
-    if (d.group !== undefined) {
-      group = d.group;
-      list();
+    if (d.group || d.list) return filterList(d);
+    if (d.model) {
+      if (+trip.pax >= +d.model)
+        return snack("Xe 5 chỗ chỉ nhận tối đa 4 khách.");
+      trip.car = d.model;
+      $$("[data-model]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.model === trip.car)),
+      );
+      $("#order .total").textContent = money(price());
+      return;
     }
     if (d.route || d.repeat) {
       const r = fares[+(d.route || d.repeat)];
