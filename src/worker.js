@@ -1,0 +1,41 @@
+import { api } from "./api.js";
+import files from "../dist/assets.json" with { type: "json" };
+export default {
+  async fetch(request, env) {
+    const u = new URL(request.url),
+      p = u.pathname;
+    if (p.startsWith("/api/")) return api(request, env);
+    if (p === "/bang-gia/" || p === "/quan-tri/")
+      return Response.redirect(u.origin + p.slice(0, -1), 308);
+    const asset = Object.hasOwn(files, p) ? files[p] : null;
+    if (!asset || !["GET", "HEAD"].includes(request.method))
+      return new Response("Không tìm thấy trang.", { status: 404 });
+    const [mime, data, etag] = asset;
+    const headers = {
+      "Content-Type": mime,
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Content-Security-Policy":
+        "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'",
+      "Cache-Control":
+        p.startsWith("/img/") || p.endsWith(".woff2")
+          ? "public,max-age=86400"
+          : "no-cache",
+      ETag: etag,
+    };
+    if (p.startsWith("/quan-tri") || p.startsWith("/admin.")) {
+      headers["X-Robots-Tag"] = "noindex, nofollow";
+      headers["Cache-Control"] = "private,no-store";
+    }
+    if (request.headers.get("If-None-Match") === etag)
+      return new Response(null, { status: 304, headers });
+    return new Response(
+      request.method === "HEAD"
+        ? null
+        : Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0)),
+      { headers },
+    );
+  },
+};
