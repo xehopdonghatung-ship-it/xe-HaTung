@@ -1,3 +1,4 @@
+import { farePicker } from "./fare-table.js";
 import { fares, money, airport, city, txt, maps } from "./common.js";
 export const I = (n) =>
   `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -78,6 +79,6 @@ export function times(prefix = "") {
 const routeField = (name, label, value) =>
   `<button data-act="${name}"><small>${label}</small><b id="${name}">${value}</b></button>`;
 export const home = `<div id="home"><div class="hero"><img src="/img/coast.webp" fetchpriority="high" alt="Xe du lịch trên đường ven biển" width="1152" height="658"><div class="heroCopy"><h1>Xe sân bay<br><span>&amp; du lịch</span></h1><p>${I("map-pin")}Phan Rang</p></div></div><div class="trip box"><div class="radios"><label><input name="tripType" type="radio" value="one" checked>Một chiều</label><label><input name="tripType" type="radio" value="round">Khứ hồi</label></div><div class="pair"><div class="pins"><i></i>${I("map-pin")}</div><div>${routeField("pickup", "Điểm đón", airport)}${routeField("drop", "Điểm đến", city)}</div><button class="icon" data-act="swap" aria-label="Đảo chiều">${I("arrow-up-down")}</button></div>${times()}<div id="round" hidden>${times("return")}</div><button class="primary" data-act="see">Xem giá xe ${I("arrow-right")}</button></div></div><div class="wrap below">${photos}<section><div class="row"><h2>Bảng giá một chiều</h2><a class="link" href="/bang-gia">85 tuyến ${I("chevron-right")}</a></div><div class="fares">${priceRows(quick.map((i) => fares[i]))}</div><a class="line all" href="/bang-gia">${I("search")} Tìm trong 85 tuyến</a></section>${questions}${footer}</div>`;
-export const prices = `${lead("Bảng giá xe", "home")}<div class="wrap below"><div class="searchbar">${I("search")}<input id="q" type="search" placeholder="Tìm tuyến hoặc địa điểm" aria-label="Tìm tuyến" autocomplete="off"></div><div class="filters">${["Tất cả", airport, city, "Vĩnh Hy", "Nha Trang", "Ninh Chữ"].map((s, i) => `<button data-group="${i ? s : ""}" aria-pressed="${!i}">${s}</button>`).join("")}</div><p id="count" role="status">85 tuyến · Giá một chiều theo xe</p><div class="fares" id="results">${priceRows(fares)}</div>${footer}</div>`;
+export const prices = `${farePicker(I)}<div class="wrap">${footer}</div>`;
 export const blank = (msg) =>
   `<div class="box center"><p>${msg}</p>${zalo}</div>`;
