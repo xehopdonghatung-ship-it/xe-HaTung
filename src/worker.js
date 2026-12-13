@@ -4,6 +4,7 @@ export default {
   async fetch(request, env) {
     const u = new URL(request.url),
       p = u.pathname;
+    if (u.hostname === "www.hatungxehopdong.com") { u.hostname = "hatungxehopdong.com"; return Response.redirect(u.href, 308); }
     if (p.startsWith("/api/")) return api(request, env);
     if (p !== "/" && p.endsWith("/") && Object.hasOwn(files, p.slice(0, -1)))
       return Response.redirect(u.origin + p.slice(0, -1), 308);
@@ -18,7 +19,7 @@ export default {
       "Referrer-Policy": "no-referrer",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
       "Content-Security-Policy":
-        "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'",
+        "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com",
       "Cache-Control":
         p.startsWith("/img/") || p.endsWith(".woff2")
           ? "public,max-age=86400"

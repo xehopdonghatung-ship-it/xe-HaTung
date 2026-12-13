@@ -52,7 +52,7 @@ export const photos = `<section class="dest"><div class="row"><h2>Điểm đến
 ]
   .map(
     ([p, n, id]) =>
-      `<button data-route="${id}" aria-label="Xem giá Phan Rang đi ${n}"><img src="/img/${p}.webp" width="380" height="320" alt=""><b>${n}</b></button>`,
+      `<button data-route="${id}" aria-label="Xem giá Phan Rang đi ${n}"><img src="/img/${p}.webp" width="380" height="320" loading="lazy" decoding="async" alt="Điểm đến ${n}"><b>${n}</b></button>`,
   )
   .join("")}</div></section>`;
 export const priceRows = (rows) =>
