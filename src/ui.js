@@ -4,7 +4,7 @@ export const I = (n) =>
   `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 export const call = `<a class="call" href="tel:+84522037037">${I("phone")} Gọi ngay</a>`;
 export const zalo = `<a class="line" href="https://zalo.me/0522037037" target="_blank" rel="noopener">${I("message-circle")} Nhắn Zalo</a>`;
-export const header = `<header><div class="row wrap"><a href="/" class="brand"><img src="/img/icon-192.png" alt="" width="46" height="46"><span>HÀ TÙNG<small>XE HỢP ĐỒNG</small></span></a><nav class="wide"><a href="/">Trang chủ</a><a href="/bang-gia">Bảng giá</a><a href="/#trips">Chuyến đi</a><a href="/#help">Hỗ trợ</a></nav><div class="actions">${call}<button class="icon" data-act="menu" aria-label="Mở trình đơn">${I("menu")}</button></div></div></header>`;
+export const header = `<header><div class="row wrap"><a href="/" class="brand"><img src="/img/icon-192.png" alt="" width="46" height="46"><span>HÀ TÙNG<small>XE HỢP ĐỒNG</small></span></a><nav class="wide"><a href="/">Trang chủ</a><a href="/bang-gia">Bảng giá</a><a href="/dich-vu">Dịch vụ</a><a href="/#help">Hỗ trợ</a></nav><div class="actions">${call}<button class="icon" data-act="menu" aria-label="Mở trình đơn">${I("menu")}</button></div></div></header>`;
 export const nav = `<nav class="dock">${[
   ["/", "house", "Trang chủ"],
   ["/bang-gia", "tag", "Bảng giá"],
@@ -24,11 +24,11 @@ export const quick = [[airport,city],[city,airport],[airport,"Vĩnh Hy"],["Vĩnh
 export const faq = [
   [
     "Xe sân bay Cam Ranh đi Phan Rang giá bao nhiêu?",
-    "Giá một chiều là 500.000đ cho xe 5 chỗ và 600.000đ cho xe 7 chỗ. Chọn ngày giờ và gửi yêu cầu để Hà Tùng xác nhận điểm đón, giá và lịch xe.",
+    "Giá tham khảo một chiều là 500.000đ cho xe 5 chỗ và 600.000đ cho xe 7 chỗ. Chọn ngày giờ và gửi yêu cầu để Hà Tùng xác nhận điểm đón, giá và lịch xe.",
   ],
   [
     "Đón khách ở Ninh Chữ hoặc Vĩnh Hy được không?",
-    "Có. Từ Ninh Chữ đi sân bay Cam Ranh, xe 5 chỗ giá 500.000đ, xe 7 chỗ giá 600.000đ. Từ Vĩnh Hy, giá lần lượt là " +
+    "Có. Từ Ninh Chữ đi sân bay Cam Ranh, xe 5 chỗ giá tham khảo 500.000đ, xe 7 chỗ giá 600.000đ. Từ Vĩnh Hy, giá tham khảo lần lượt là " +
       money(fares.find(r=>r[0]==="Vĩnh Hy"&&r[1]===airport)[2]) +
       " và " +
       money(fares.find(r=>r[0]==="Vĩnh Hy"&&r[1]===airport)[3]) +
@@ -44,7 +44,7 @@ export const faq = [
   ],
 ];
 export const questions = `<section><h2>Khách thường hỏi</h2>${faq.map(([q, a]) => `<details><summary>${q}${I("chevron-down")}</summary><p>${a}</p></details>`).join("")}</section>`;
-export const footer = `<footer><strong>Hà Tùng Xe Hợp Đồng</strong><p>Xe riêng đưa đón sân bay và du lịch tại Phan Rang, Khánh Hòa, Lâm Đồng, Bình Thuận và các khu vực lân cận.</p><p>62/1 Hải Thượng Lãn Ông, TDP 21, phường Phan Rang, Khánh Hòa</p><a href="tel:+84522037037">0522 037 037</a> · <a href="/#privacy">Quyền riêng tư</a> · <a href="/#install">Cài ứng dụng</a></footer>`;
+export const footer = `<footer><strong>Hà Tùng Xe Hợp Đồng</strong><p>Xe riêng đưa đón sân bay và du lịch tại Phan Rang, Khánh Hòa, Lâm Đồng, Bình Thuận và các khu vực lân cận.</p><p>62/1 Hải Thượng Lãn Ông, TDP 21, phường Phan Rang, Khánh Hòa</p><a href="tel:+84522037037">0522 037 037</a> · <a href="/bao-mat">Bảo mật</a> · <a href="/dieu-khoan">Điều khoản</a> · <a href="/dich-vu">Dịch vụ</a> · <a href="/#install">Cài ứng dụng</a></footer>`;
 export const photos = `<section class="dest"><div class="row"><h2>Điểm đến nổi bật</h2><a class="link" href="/bang-gia">Xem tất cả ${I("chevron-right")}</a></div><div class="places">${[
   ["vinh-hy", "Vĩnh Hy", fares.findIndex(r=>r[0]===city&&r[1]==="Vĩnh Hy")],
   ["da-lat", "Đà Lạt", fares.findIndex(r=>r[0]===city&&r[1]==="Đà Lạt")],
