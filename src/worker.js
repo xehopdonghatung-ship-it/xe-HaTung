@@ -4,8 +4,20 @@ export default {
   async fetch(request, env) {
     const u = new URL(request.url),
       p = u.pathname;
-    if (u.hostname === "www.hatungxehopdong.com") { u.hostname = "hatungxehopdong.com"; return Response.redirect(u.href, 308); }
+    const publicRead = ["GET", "HEAD"].includes(request.method);
+    if (publicRead && (u.hostname === "www.hatungxehopdong.com" ||
+        u.hostname === "xe-hatung.xehopdonghatung.workers.dev" ||
+        (u.hostname === "hatungxehopdong.com" && u.protocol === "http:"))) {
+      u.protocol = "https:";
+      u.hostname = "hatungxehopdong.com";
+      return Response.redirect(u.href, 308);
+    }
     if (p.startsWith("/api/")) return api(request, env);
+    const legacyPages = {"/index.html":"/", "/bang-gia.html":"/bang-gia", "/dat-xe":"/", "/dat-xe/":"/", "/dat-xe.html":"/"};
+    if (publicRead && Object.hasOwn(legacyPages, p)) {
+      u.pathname = legacyPages[p];
+      return Response.redirect(u.href, 308);
+    }
     if (p !== "/" && p.endsWith("/") && Object.hasOwn(files, p.slice(0, -1)))
       return Response.redirect(u.origin + p.slice(0, -1), 308);
     const asset = Object.hasOwn(files, p) ? files[p] : null;

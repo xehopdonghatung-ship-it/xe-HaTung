@@ -2,8 +2,8 @@
 
 Ứng dụng tra giá và đặt xe riêng cho Phan Rang, sân bay Cam Ranh và các tỉnh lân cận.
 
-- [Trang chủ](https://xe-hatung.xehopdonghatung.workers.dev/) và [bảng giá](https://xe-hatung.xehopdonghatung.workers.dev/bang-gia) có sẵn HTML và dữ liệu có cấu trúc ngay khi tải.
-- `fares.json` lưu từng chiều riêng theo thứ tự điểm đón, điểm trả, giá 5 chỗ, giá 7 chỗ bằng VND. Bản V3.6 gồm 85 tuyến và 170 mức giá. API tính lại giá. Khứ hồi cần điều hành báo giá.
+- [Trang chủ](https://hatungxehopdong.com/) và [bảng giá](https://hatungxehopdong.com/bang-gia) là nguồn nội dung hiện hành cho hệ sinh thái Hà Tùng, có sẵn HTML và dữ liệu có cấu trúc ngay khi tải.
+- `fares.json` lưu từng chiều riêng theo thứ tự điểm đón, điểm trả, giá tham khảo 5 chỗ, giá tham khảo 7 chỗ bằng VND. Danh mục cập nhật từ 12/12/2026 gồm 74 tuyến và 148 mức giá. API tính lại giá từ danh mục; không khôi phục mốc 85/170 cũ. Khứ hồi và tuyến ngoài danh mục cần điều hành báo giá.
 - `/quan-tri` quản lý đơn, phân xe, tài xế, doanh thu và cấu hình VietQR. Kích hoạt một lần qua mã riêng, sau đó đăng nhập bằng mật khẩu. Mã kích hoạt, mật khẩu, tài khoản ngân hàng và dữ liệu khách không thuộc mã nguồn.
 - Tra cứu qua mã chuyến và điện thoại hoặc mã thiết bị. Trang quản trị và API không lưu trong bộ nhớ đệm ngoại tuyến. Khi dùng chung máy, chọn Quên lịch sử trên máy.
 - Google Maps mở lộ trình giữa hai địa danh. Thông tin hẹn riêng nằm trong đơn của bộ phận điều xe.
