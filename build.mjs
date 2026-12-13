@@ -58,6 +58,11 @@ function page(path, body, title, desc) {
     name: "Hà Tùng Xe Hợp Đồng",
     telephone: "+84522037037",
     url: base + "/",
+    sameAs: [
+      "https://www.facebook.com/hatungxehopdong",
+      "https://www.tiktok.com/@h.tng.xe.hp.ng",
+      "https://maps.google.com/maps?cid=11857628368154326975",
+    ],
     logo: base + "/img/icon-512.png",
     image: base + "/img/coast.webp",
     areaServed: [
