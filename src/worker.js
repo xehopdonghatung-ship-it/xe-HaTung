@@ -5,7 +5,7 @@ export default {
     const u = new URL(request.url),
       p = u.pathname;
     if (p.startsWith("/api/")) return api(request, env);
-    if (p === "/bang-gia/" || p === "/quan-tri/")
+    if (p !== "/" && p.endsWith("/") && Object.hasOwn(files, p.slice(0, -1)))
       return Response.redirect(u.origin + p.slice(0, -1), 308);
     const asset = Object.hasOwn(files, p) ? files[p] : null;
     if (!asset || !["GET", "HEAD"].includes(request.method))

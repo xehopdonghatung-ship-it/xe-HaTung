@@ -382,7 +382,9 @@ const menu = () =>
       ["/#trips", "car-front", "Chuyến đi"],
       ["/#help", "headset", "Hỗ trợ"],
       ["/#install", "download", "Cài ứng dụng"],
-      ["/#privacy", "shield-check", "Quyền riêng tư"],
+      ["/bao-mat", "shield-check", "Bảo mật"],
+      ["/dieu-khoan", "shield-check", "Điều khoản"],
+      ["/dich-vu", "car-front", "Dịch vụ"],
     ]
       .map(([a, i, s]) => `<a href="${a}" class="item">${I(i)}${s}</a>`)
       .join("") + zalo,

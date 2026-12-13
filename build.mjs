@@ -7,9 +7,10 @@ import {
 } from "node:fs";
 import { createHash } from "node:crypto";
 import { home, prices, faq, header, nav } from "./src/ui.js";
+import { contentPages } from "./src/pages.js";
 import { fares, txt } from "./src/common.js";
 const base =
-  process.env.SITE_ORIGIN || "https://xe-hatung.xehopdonghatung.workers.dev";
+  process.env.SITE_ORIGIN || "https://hatungxehopdong.com";
 const hash = (b) => createHash("sha256").update(b).digest("hex").slice(0, 16);
 const assets = {};
 function add(path, body, mime) {
@@ -79,24 +80,10 @@ function page(path, body, title, desc) {
     "@context": "https://schema.org",
     "@graph": [
       company,
-      {
-        "@type": "Service",
-        provider: { "@id": company["@id"] },
-        name: "Đưa đón sân bay Cam Ranh và xe du lịch Phan Rang",
-        url: base + path,
-        ...(path === "/bang-gia"
-          ? {
-              offers: fares.flatMap((r) =>
-                [5, 7].map((n, i) => ({
-                  "@type": "Offer",
-                  name: r[0] + " đi " + r[1] + " • xe " + n + " chỗ",
-                  price: r[i + 2],
-                  priceCurrency: "VND",
-                })),
-              ),
-            }
-          : {}),
-      },
+      {"@type": "WebSite", "@id": base + "/#website", url: base + "/", name: company.name, inLanguage: "vi"},
+      {"@type": "WebPage", "@id": base + path + "#page", url: base + path, name: title, description: desc, inLanguage: "vi", isPartOf: {"@id": base + "/#website"}},
+      ...(path !== "/" ? [{"@type":"BreadcrumbList", itemListElement:[{"@type":"ListItem",position:1,name:"Trang chủ",item:base+"/"},{"@type":"ListItem",position:2,name:title.split("|")[0].trim(),item:base+path}]}] : []),
+      ...(["/", "/dich-vu", "/bang-gia"].includes(path) ? [{"@type":"Service",name:"Đưa đón sân bay Cam Ranh và xe du lịch Phan Rang",provider:{"@id":company["@id"]},url:base+"/dich-vu",description:"Xe riêng 5 và 7 chỗ. Giá tham khảo, xác nhận theo hành trình trước chuyến đi."}] : []),
       ...(path === "/"
         ? [
             {
@@ -111,7 +98,7 @@ function page(path, body, title, desc) {
         : []),
     ],
   };
-  const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${txt(title)}</title><meta name="description" content="${txt(desc)}"><meta name="theme-color" content="#042344"><link rel="icon" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/icon-192.png"><link rel="stylesheet" href="/app.css"><link rel="preload" href="/latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/vi.woff2" as="font" type="font/woff2" crossorigin>${admin ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${base + path}"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta property="og:locale" content="vi_VN"><meta property="og:type" content="website"><meta property="og:title" content="${txt(title)}"><meta property="og:description" content="${txt(desc)}"><meta property="og:image" content="${base}/img/coast.webp"><meta property="og:url" content="${base + path}"><script type="application/ld+json">${JSON.stringify(structured)}</script>`}
+  const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${txt(title)}</title><meta name="description" content="${txt(desc)}"><meta name="theme-color" content="#042344"><link rel="icon" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/icon-192.png"><link rel="stylesheet" href="/app.css"><link rel="preload" href="/latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/vi.woff2" as="font" type="font/woff2" crossorigin>${admin ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${base + path}"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${txt(title)}"><meta name="twitter:description" content="${txt(desc)}"><meta name="twitter:image" content="${base}/img/coast.webp"><meta property="og:site_name" content="Hà Tùng Xe Hợp Đồng"><meta property="og:image:alt" content="Hà Tùng xe sân bay và du lịch Phan Rang"><meta property="og:locale" content="vi_VN"><meta property="og:type" content="website"><meta property="og:title" content="${txt(title)}"><meta property="og:description" content="${txt(desc)}"><meta property="og:image" content="${base}/img/coast.webp"><meta property="og:url" content="${base + path}"><script type="application/ld+json">${JSON.stringify(structured)}</script>`}
 <script defer src="/qr.js"></script><script defer src="/${admin ? "admin" : "client"}.js"></script></head><body class="${admin ? "admin" : "guest"}">${iconSheet}${header}<main>${body}</main>${admin ? "" : nav}<dialog></dialog><div role="status" id="snack"></div></body></html>`;
   add(path, html, "text/html; charset=utf-8");
 }
@@ -127,6 +114,7 @@ page(
   `Bảng giá ${fares.length} tuyến xe 5 và 7 chỗ | Hà Tùng Phan Rang`,
   "Tìm giá xe riêng từ Phan Rang, Vĩnh Hy, Ninh Chữ, Nha Trang và sân bay Cam Ranh. Chọn tuyến và đặt xe Hà Tùng trực tuyến.",
 );
+for (const p of contentPages) page(p.path, p.body, p.title, p.desc);
 page(
   "/quan-tri",
   '<p class="wrap">Đang mở trang điều hành…</p>',
@@ -143,7 +131,7 @@ add(
 add(
   "/sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    ["/", "/bang-gia"]
+    ["/", "/bang-gia", ...contentPages.map(p=>p.path)]
       .map((p) => "<url><loc>" + base + p + "</loc></url>")
       .join("") +
     "</urlset>",
