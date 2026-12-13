@@ -378,7 +378,7 @@ const menu = () =>
     "Hà Tùng",
     [
       ["/", "house", "Trang chủ"],
-      ["/bang-gia", "tag", "Bảng giá ${fares.length} tuyến"],
+      ["/bang-gia", "tag", `Bảng giá ${fares.length} tuyến`],
       ["/#trips", "car-front", "Chuyến đi"],
       ["/#help", "headset", "Hỗ trợ"],
       ["/#install", "download", "Cài ứng dụng"],

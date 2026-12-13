@@ -1,7 +1,7 @@
 import { fares, quoteMoney } from "./common.js";
 import { footer } from "./ui.js";
 const section = (title, text) => `<section><h2>${title}</h2><p>${text}</p></section>`;
-const layout = (title, intro, sections) => `<article class="wrap policy"><h1>${title}</h1><p>${intro}</p>${sections.map(x=>section(...x)).join("")}<p><a class="primary" href="/#book">Yêu cầu đặt xe</a> <a href="tel:+84522037037">Gọi 0522 037 037</a></p>${footer}</article>`;
+const layout = (title, intro, sections, bookingAction = '<a class="primary" href="/#book">Yêu cầu đặt xe</a>') => `<article class="wrap policy"><h1>${title}</h1><p>${intro}</p>${sections.map(x=>section(...x)).join("")}<p>${bookingAction} <a href="tel:+84522037037">Gọi 0522 037 037</a></p>${footer}</article>`;
 export const contentPages = [
 {path:"/bao-mat", title:"Chính sách bảo mật thông tin | Hà Tùng", desc:"Cách Hà Tùng sử dụng thông tin đặt xe, lưu lịch sử trên thiết bị, chuyển thông tin điều xe qua Telegram và tiếp nhận yêu cầu về dữ liệu.", body:layout("Chính sách bảo mật", "Áp dụng cho website và hệ thống đặt xe Hà Tùng. Cập nhật ngày 13/12/2026.", [
 ["Thông tin sử dụng", "Khi gửi yêu cầu, khách cung cấp họ tên, số điện thoại, điểm đón, điểm đến, thời gian và các ghi chú cần thiết. Chỉ cung cấp thông tin phục vụ chuyến đi; không gửi mật khẩu, mã OTP hoặc thông tin ngân hàng nhạy cảm."],
@@ -25,12 +25,15 @@ export const contentPages = [
 ["Xe tại Phan Rang và ga Tháp Chàm", "Nhận yêu cầu di chuyển tại Phan Rang, đón trả ga Tháp Chàm và các địa chỉ cụ thể. Có thể nhập trực tiếp địa chỉ nếu không có trong danh sách gợi ý."],
 ["Du lịch Ninh Chữ – Vĩnh Hy", "Bố trí xe cho lịch trình Ninh Chữ, Vĩnh Hy và các điểm tham quan theo yêu cầu. Gửi danh sách điểm dừng và thời gian dự kiến để được tư vấn xe, báo giá phù hợp."],
 ["Xe hợp đồng liên tỉnh", "Nhận yêu cầu hành trình Nha Trang, Đà Lạt, Mũi Né và tuyến liên tỉnh khác trong khả năng bố trí. Khứ hồi, nhiều điểm dừng và thời gian chờ cần được xác nhận riêng."],
-["Các tuyến sân bay thường được hỏi", '<a href="/xe-san-bay-cam-ranh-phan-rang">Cam Ranh – Phan Rang</a> · <a href="/xe-phan-rang-san-bay-cam-ranh">Phan Rang – Cam Ranh</a> · <a href="/xe-san-bay-cam-ranh-vinh-hy">Cam Ranh – Vĩnh Hy</a>'],
+["Các tuyến sân bay thường được hỏi", '<a href="/xe-san-bay-cam-ranh-phan-rang">Cam Ranh – Phan Rang</a> · <a href="/xe-phan-rang-san-bay-cam-ranh">Phan Rang – Cam Ranh</a> · <a href="/xe-san-bay-cam-ranh-vinh-hy">Cam Ranh – Vĩnh Hy</a> · <a href="/xe-vinh-hy-san-bay-cam-ranh">Vĩnh Hy – Cam Ranh</a> · <a href="/xe-san-bay-cam-ranh-ninh-chu">Cam Ranh – Ninh Chữ</a> · <a href="/xe-ninh-chu-san-bay-cam-ranh">Ninh Chữ – Cam Ranh</a>'],
 ["Chọn xe và tra giá", 'Chọn xe 5 hoặc 7 chỗ theo số khách và hành lý. Xem <a href="/bang-gia">bảng giá tham khảo</a>; tổng giá được xác nhận trước chuyến đi.'],
 ["Quy trình đặt xe", "Chọn hành trình và ngày giờ, nhập tên cùng số điện thoại, rồi gửi yêu cầu. Hà Tùng liên hệ xác nhận lịch và giá trước khi bố trí xe. Cần đi gấp, gọi 0522 037 037 để kiểm tra xe sẵn có."]])}
 ];
 
 const airportRoutes = [
+ ["/xe-vinh-hy-san-bay-cam-ranh","Vĩnh Hy","Sân bay Cam Ranh","Đón tại Vĩnh Hy đi sân bay","Anh chị cung cấp địa chỉ nơi lưu trú, giờ bay và ga đi. Hà Tùng trao đổi giờ đón theo điểm xuất phát và tình hình giao thông; nếu cần dừng dọc đường, vui lòng báo trước để thống nhất thời gian."],
+ ["/xe-san-bay-cam-ranh-ninh-chu","Sân bay Cam Ranh","Ninh Chữ","Đón sân bay, trả tại Ninh Chữ","Anh chị cung cấp mã chuyến bay, giờ hạ cánh, tên khách sạn hoặc địa chỉ trả tại Ninh Chữ. Hà Tùng liên hệ thống nhất điểm hẹn ở ga đến; thông báo trước số khách và hành lý để tư vấn xe."],
+ ["/xe-ninh-chu-san-bay-cam-ranh","Ninh Chữ","Sân bay Cam Ranh","Đón tại Ninh Chữ đi sân bay","Vui lòng ghi tên khách sạn hoặc địa chỉ đón tại Ninh Chữ, giờ bay và ga đi. Nếu đón nhiều địa chỉ trong đoàn, cung cấp các điểm đón để điều hành kiểm tra lộ trình, giờ xuất phát và báo giá trước chuyến."],
  ["/xe-san-bay-cam-ranh-phan-rang","Sân bay Cam Ranh","Phan Rang","Đón tại sân bay Cam Ranh","Anh chị cho biết ga đến, mã chuyến bay và giờ dự kiến hạ cánh. Bộ phận điều xe sẽ liên hệ thống nhất điểm hẹn; vui lòng giữ điện thoại để nhận hướng dẫn khi đến."],
  ["/xe-phan-rang-san-bay-cam-ranh","Phan Rang","Sân bay Cam Ranh","Đón tại Phan Rang","Anh chị nhập địa chỉ đón cụ thể, giờ bay và ga đi. Hà Tùng sẽ trao đổi giờ đón phù hợp với lịch trình; thời gian di chuyển còn phụ thuộc điểm đón và tình hình giao thông."],
  ["/xe-san-bay-cam-ranh-vinh-hy","Sân bay Cam Ranh","Vĩnh Hy","Đón sân bay, trả tại Vĩnh Hy","Vui lòng ghi tên nơi lưu trú và địa chỉ trả khách ở Vĩnh Hy. Nếu muốn dừng tham quan dọc đường, hãy gửi trước các điểm dừng để Hà Tùng tư vấn lịch xe và giá riêng."]
@@ -44,5 +47,5 @@ for (const [path, from, to, heading, advice] of airportRoutes) {
  ["Chọn xe phù hợp","Thông báo số khách và số lượng vali để được tư vấn xe 5 hoặc 7 chỗ. Với trẻ nhỏ, hành lý lớn hoặc nhu cầu hỗ trợ riêng, vui lòng trao đổi trước để Hà Tùng kiểm tra khả năng bố trí."],
  ["Khứ hồi và thay đổi lịch","Nếu cần cả chiều về, hãy cung cấp ngày giờ cho từng chiều. Khi đổi lịch bay hoặc điểm hẹn, liên hệ sớm qua 0522 037 037 để kiểm tra lịch xe và thống nhất phương án."],
  ["Cách đặt xe",'Chọn hành trình, nhập tên và số điện thoại rồi gửi yêu cầu. Hà Tùng sẽ gọi lại xác nhận. Anh chị có thể xem <a href="/bang-gia">bảng giá tham khảo</a>, <a href="/dich-vu">dịch vụ</a> và <a href="/dieu-khoan">điều khoản đặt xe</a>.']
- ])});
+ ], `<button class="primary" type="button" data-route="${fares.indexOf(fare)}">Chọn xe cho tuyến này</button> <a href="/bang-gia">Xem bảng giá</a>`)});
 }
