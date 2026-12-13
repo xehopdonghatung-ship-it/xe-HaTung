@@ -5,6 +5,7 @@ import {
   city,
   isoVN,
   money,
+  quoteMoney,
   vi,
   txt,
   search,
@@ -22,7 +23,11 @@ import {
   linkMap,
   blank,
 } from "./ui.js";
-const $ = (s) => document.querySelector(s),
+const bookingDialog = document.createElement("dialog");
+bookingDialog.className = "booking-modal";
+bookingDialog.setAttribute("aria-label", "Đặt xe Hà Tùng");
+document.body.append(bookingDialog);
+const $ = (s) => (bookingDialog.open && bookingDialog.querySelector(s)) || document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)],
   main = $("main"),
   dialog = $("dialog");
@@ -79,7 +84,7 @@ function go(v) {
   else location.hash = v;
 }
 function show(title, body) {
-  dialog.innerHTML = `<div class="row"><h2>${title}</h2><button data-act="close" class="icon" aria-label="Đóng">${I("x")}</button></div>${body}`;
+  dialog.innerHTML = `<div class="row"><h2>${txt(title)}</h2><button data-act="close" class="icon" aria-label="Đóng">${I("x")}</button></div>${body}`;
   dialog.showModal();
 }
 function pick(key) {
@@ -93,22 +98,29 @@ function pick(key) {
   ];
   show(
     from ? "Chọn điểm đón" : "Đi từ " + trip.pickup,
-    `<input type="search" id="query" placeholder="Gõ tên địa điểm…" autocomplete="off" aria-label="Tìm địa điểm"><div id="suggest" class="scroll"></div>`,
+    `<input type="search" id="query" placeholder="Gõ tên địa điểm…" autocomplete="off" aria-label="Tìm địa điểm"><p class="note">Chọn gợi ý hoặc nhập địa chỉ riêng.</p><button class="line custom-place" id="use-place" type="button">Dùng địa chỉ vừa nhập</button><div id="suggest" class="scroll"></div>`,
   );
   const q = $("#query");
   function repaint() {
+    $("#use-place").disabled = !q.value.trim();
     $("#suggest").innerHTML =
       search(q.value, list)
         .map(
           (s) =>
-            `<button data-${from ? "from" : "to"}="${s}">${I(s === airport ? "plane" : "map-pin")}${s} ${s === trip[key] ? I("check") : ""}</button>`,
+            `<button data-${from ? "from" : "to"}="${txt(s)}">${I(s === airport ? "plane" : "map-pin")}${txt(s)} ${s === trip[key] ? I("check") : ""}</button>`,
         )
         .join("") ||
-      `<p>Chưa có tuyến phù hợp. <a class="line" href="/bang-gia">Tìm tất cả tuyến</a></p>`;
+      `<p>Chưa có gợi ý phù hợp. Anh chị có thể dùng địa chỉ vừa nhập.</p>`;
   }
   q.oninput = repaint;
   q.onkeydown = (e) => {
-    if (e.key === "Enter") $("#suggest button")?.click();
+    if (e.key === "Enter") { e.preventDefault(); $("#use-place").click(); }
+  };
+  $("#use-place").onclick = () => {
+    const value = q.value.trim().slice(0,130);
+    if (!value) return;
+    dialog.close();
+    setRoute(from ? value : trip.pickup, from ? trip.drop : value);
   };
   repaint();
   q.focus();
@@ -124,17 +136,18 @@ function updateTrip() {
       updateTrip();
     };
   });
-  $$(".times input").forEach((e) => {
+  (bookingDialog.open ? [...bookingDialog.querySelectorAll(".times input")] : $$("main .times input")).forEach((e) => {
+    const key = e.id.replace("book-", "");
     if (e.type === "date")
-      e.min = (e.id === "returnDate" && trip.date) || isoVN().slice(0, 10);
-    e.value = trip[e.id];
+      e.min = (key === "returnDate" && trip.date) || isoVN().slice(0, 10);
+    e.value = trip[key];
     e.previousElementSibling.textContent = e.value
       ? e.type === "date"
         ? vi(e.value)
         : e.value
       : e.title;
     e.onchange = () => {
-      trip[e.id] = e.value;
+      trip[key] = e.value;
       updateTrip();
     };
     e.onclick = () => {
@@ -147,10 +160,7 @@ function updateTrip() {
 function setRoute(a, b) {
   trip.pickup = a;
   trip.drop = b;
-  if (!fare()) {
-    trip.drop = fares.find((r) => r[0] === a)[1];
-    snack("Đã đổi điểm đến phù hợp. Anh/chị vui lòng kiểm tra lại.");
-  }
+
   updateTrip();
 }
 function list() {
@@ -190,14 +200,14 @@ function filterList({ group: nextGroup, list: action }) {
   }
 }
 function pair(t = trip, edit = true) {
-  return `<div class="pair"><div class="pins"><i></i>${I("map-pin")}</div><div><div class="stop"><b>${t.pickup}</b></div><div class="stop"><b>${t.drop}</b></div></div>${edit ? `<button class="link" data-act="edit">${I("pencil")} Sửa</button>` : ""}</div>`;
+  return `<div class="pair"><div class="pins"><i></i>${I("map-pin")}</div><div><div class="stop"><b>${txt(t.pickup)}</b></div><div class="stop"><b>${txt(t.drop)}</b></div></div>${edit ? `<button class="link" data-act="edit">${I("pencil")} Sửa</button>` : ""}</div>`;
 }
 function info(t) {
   return `<div class="info"><span>${I("calendar-days")}${t.date ? vi(t.date) : "Chưa chọn"}</span><span>${I("clock-3")}${t.time || "Giờ đón"}</span><span>${I("car-front")}${t.car} chỗ</span></div>${t.tripType === "round" ? `<p>Về ${vi(t.returnDate)} · ${t.returnTime}</p>` : ""}`;
 }
 function cars() {
   const round = trip.tripType === "round";
-  return `<div class="box">${pair()}<div class="row">${linkMap(trip.pickup, trip.drop)}<b>${round ? "Khứ hồi" : "Một chiều"}</b></div>${times()}${round ? times("return") : ""}</div><h2>Giá theo loại xe</h2>${[5, 7].map((c, j) => `<article class="box prices"><img src="/img/${c}.webp" alt="Minh họa xe ${c} chỗ"><div><h3>Xe ${c} chỗ</h3><strong>${money(round ? null : fare()[j + 2])}</strong><button class="primary" data-car="${c}">Đặt xe ngay ${I("arrow-right")}</button></div></article>`).join("")}<div class="row"><b>Cần tư vấn chọn xe?</b> ${zalo}</div><p class="note">${round ? "Hà Tùng sẽ báo giá theo lịch đi và về." : "Giá tham khảo cho một chiều. Hà Tùng sẽ gọi để chốt giá và xác nhận điểm đón."}</p>`;
+  return `<div class="box">${pair()}<div class="row">${linkMap(trip.pickup, trip.drop)}<b>${round ? "Khứ hồi" : "Một chiều"}</b></div>${times()}${round ? times("return") : ""}</div><h2>Giá theo loại xe</h2>${[5, 7].map((c, j) => `<article class="box prices"><img src="/img/${c}.webp" alt="Minh họa xe ${c} chỗ"><div><h3>Xe ${c} chỗ</h3><strong>${quoteMoney(round ? null : fare()?.[j + 2])}</strong><button class="primary" data-car="${c}">Đặt xe ngay ${I("arrow-right")}</button></div></article>`).join("")}<div class="row"><b>Cần tư vấn chọn xe?</b> ${zalo}</div><p class="note">${round ? "Hà Tùng sẽ báo giá theo lịch đi và về." : "Giá tham khảo cho một chiều. Hà Tùng sẽ gọi để chốt giá và xác nhận điểm đón."}</p>`;
 }
 const field = (
   key,
@@ -209,16 +219,27 @@ const field = (
 ) =>
   `<label class="field">${label}<input type="${type}" name="${key}" placeholder="${placeholder}" maxlength="${max}" value="${txt(trip[key])}" ${required ? "required" : ""} autocomplete="${key === "name" ? "name" : key === "phone" ? "tel" : "off"}"></label>`;
 function vehicleChoice() {
-  if (!prices || trip.tripType !== "one")
-    return `<div class="row"><b>Xe ${trip.car} chỗ · ${trip.tripType === "one" ? "Một chiều" : "Khứ hồi"}</b><button class="link" data-act="cars">Đổi xe ${I("chevron-right")}</button></div>`;
-  return `<div role="group" aria-label="Chọn xe một chiều" class="hp-models">${[5, 7].map((car, k) => `<button class="hp-model" data-model="${car}" aria-pressed="${+trip.car === car}"><img src="/img/${car}.webp" alt=""><span>Xe ${car} chỗ</span><strong>${money(fare()[k + 2])}</strong></button>`).join("")}</div>`;
+  return `<div role="group" aria-label="Chọn loại xe" class="hp-models">${[5,7].map((car)=>`<button type="button" class="hp-model" data-model="${car}" aria-pressed="${+trip.car===car}"><span>Xe ${car} chỗ</span><strong>${quoteMoney(trip.tripType === "round" ? null : fare()?.[car===5?2:3])}</strong></button>`).join("")}</div>`;
 }
 function form() {
-  const air = trip.pickup === airport || trip.drop === airport;
   trip.pax = Math.min(trip.pax, +trip.car - 1);
-  if (!air) trip.flight = "";
-  return `<div class="box">${pair()}${times()}${trip.tripType === "round" ? times("return") : ""}${vehicleChoice()}</div><h2>Thông tin đón khách</h2><form id="order" class="stack"><div class="box stack">${field("name", "Họ và tên", "Tên người đi", "text", 75)}${field("phone", "Số điện thoại", "Số liên hệ khi đón", "tel", 30)}${air ? field("flight", "Mã chuyến bay (nếu có)", "Ví dụ VN1340", "text", 40, false) : ""}${field("from", trip.pickup === airport ? "Điểm hẹn tại sân bay" : "Địa chỉ đón", trip.pickup === airport ? "Ga quốc nội hoặc quốc tế" : "Số nhà, đường hoặc tên khách sạn")}${field("to", "Địa chỉ trả khách", trip.drop === airport ? "Ga quốc nội hoặc quốc tế" : "Số nhà, đường hoặc tên khách sạn")}<div class="row"><b>Số khách</b><div class="row stepper"><button type="button" data-act="minus" aria-label="Giảm số khách">−</button><b id="pax">${trip.pax}</b><button type="button" data-act="plus" aria-label="Tăng số khách">+</button></div></div><label class="field">Ghi chú (nếu có)<textarea name="note" maxlength="155" rows="2" placeholder="Hành lý, ghế trẻ em, điểm dừng…">${txt(trip.note)}</textarea></label></div><div class="box stack"><div class="row"><b>Giá chuyến đi</b><strong class="total">${money(price())}</strong></div><label class="consent"><input type="checkbox" required><span>Tôi đồng ý để Hà Tùng lưu thông tin và chuyển đến bộ phận điều xe qua Telegram để xử lý chuyến đi. <button type="button" data-act="privacy"><u>Xem chi tiết</u></button></span></label><p class="error" role="alert" id="error"></p><button class="primary" type="submit">Gửi yêu cầu đặt xe ${I("arrow-right")}</button><p class="center">Hà Tùng sẽ gọi lại để xác nhận.</p></div></form>`;
+  const schedule = (times() + (trip.tripType === "round" ? times("return") : "")).replaceAll('id="','id="book-');
+  const places = [...new Set(fares.flatMap(r=>r.slice(0,2)))];
+  return `<form id="order" class="stack booking-content"><section class="box stack"><h3>Hành trình của anh chị</h3><label class="field">Điểm đón *<input name="pickup" required maxlength="130" list="booking-places" value="${txt(trip.pickup)}" placeholder="Địa chỉ, khách sạn hoặc sân bay" autocomplete="off"></label><label class="field">Điểm đến *<input name="drop" required maxlength="130" list="booking-places" value="${txt(trip.drop)}" placeholder="Nhập địa chỉ muốn đến" autocomplete="off"></label><datalist id="booking-places">${places.map(p=>`<option value="${txt(p)}"></option>`).join("")}</datalist><p class="note">Không có trong gợi ý? Nhập địa chỉ trực tiếp vào ô trên.</p>${schedule}${vehicleChoice()}</section><section class="box stack"><h3>Thông tin liên hệ</h3>${field("name","Họ và tên *","Tên người đặt xe","text",75)}${field("phone","Số điện thoại *","Số liên hệ để xác nhận chuyến","tel",30)}<details><summary>Thêm điểm hẹn và ghi chú ${I("chevron-down")}</summary><div class="stack">${field("from","Điểm hẹn đón cụ thể","Số nhà, khách sạn hoặc ga sân bay","text",130,false)}${field("to","Điểm trả cụ thể","Số nhà, khách sạn hoặc ga sân bay","text",130,false)}${field("flight","Mã chuyến bay (nếu có)","Ví dụ VN1340","text",40,false)}<div class="row"><b>Số khách</b><div class="row stepper"><button type="button" data-act="minus" aria-label="Giảm số khách">−</button><b id="pax">${trip.pax}</b><button type="button" data-act="plus" aria-label="Tăng số khách">+</button></div></div><label class="field">Ghi chú<textarea name="note" maxlength="155" rows="3" placeholder="Hành lý, điểm dừng…">${txt(trip.note)}</textarea></label></div></details></section><section class="box stack"><div class="row"><b>Giá chuyến đi</b><strong class="total">${quoteMoney(price())}</strong></div><p class="note" id="quote-note">${price() == null ? "Hà Tùng sẽ liên hệ báo giá theo hành trình trước khi xác nhận xe." : "Giá tham khảo một chiều. Hà Tùng sẽ gọi lại để xác nhận."}</p><label class="consent"><input type="checkbox" required><span>Tôi đồng ý để Hà Tùng dùng thông tin chuyến đi và gửi đến bộ phận điều xe qua Telegram. <button type="button" data-act="privacy"><u>Chi tiết</u></button></span></label><p class="error" role="alert" id="error"></p><button class="primary" type="submit">Gửi yêu cầu đặt xe ${I("arrow-right")}</button><p class="center note">Hà Tùng sẽ gọi lại xác nhận lịch và giá.</p></section></form>`;
 }
+function openBooking() {
+  bookingDialog.innerHTML = `<div class="booking-head row"><div><small>HÀ TÙNG · XE HỢP ĐỒNG</small><h2>Đặt xe của anh chị</h2></div><button class="icon" data-act="close-booking" aria-label="Đóng đặt xe">${I("x")}</button></div>${form()}`;
+  if (!bookingDialog.open) bookingDialog.showModal();
+  bookingDialog.scrollTop = 0;
+  $("#order").oninput = () => {
+    Object.assign(trip, Object.fromEntries(new FormData($("#order"))));
+    $("#order .total").textContent = quoteMoney(price());
+    $("#quote-note").textContent = price() == null ? "Hà Tùng sẽ liên hệ báo giá theo hành trình trước khi xác nhận xe." : "Giá tham khảo một chiều. Hà Tùng sẽ gọi lại để xác nhận.";
+    bookingDialog.querySelectorAll("[data-model]").forEach(b=>b.querySelector("strong").textContent=quoteMoney(trip.tripType === "round" ? null : fare()?.[b.dataset.model === "5" ? 2 : 3]));
+  };
+  updateTrip();
+}
+bookingDialog.addEventListener("cancel", e=> { e.preventDefault(); back(); });
 const privacy = `<div class="stack"><p>Hà Tùng dùng tên, số điện thoại, địa điểm và lịch trình để báo giá, xác nhận, phân công tài xế và đối soát. Đơn được lưu trong hệ thống Cloudflare và gửi vào kênh Telegram của bộ phận điều xe.</p><p>Thiết bị lưu mã ngẫu nhiên để tra cứu lịch sử. Chọn “Quên lịch sử trên máy” nếu dùng chung điện thoại. Để yêu cầu sửa hoặc xóa thông tin, gọi 0522 037 037.</p><p>Khi bạn mở Google Maps, hai địa danh của tuyến sẽ được chuyển sang Google. Mã QR được tạo ngay trên máy. Hà Tùng không yêu cầu mã OTP hay mật khẩu ngân hàng.</p></div>`;
 const setup = `<div class="box stack"><h2>Thêm Hà Tùng vào màn hình chính</h2><button class="primary" id="install" data-act="install" ${promptInstall ? "" : "hidden"}>${I("download")} Cài ứng dụng</button><p><b>Android</b> · Mở trang này bằng Chrome, chạm ⋮ rồi chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”.</p><p><b>iPhone</b> · Mở bằng Safari, chọn Chia sẻ rồi “Thêm vào Màn hình chính”.</p><p>Nếu đang dùng Zalo hoặc Facebook, hãy mở bằng trình duyệt của máy. Cần kết nối mạng để gửi đơn và cập nhật trạng thái.</p></div>`;
 const support = () =>
@@ -241,7 +262,7 @@ function card(t) {
       "</div>"
     );
 
-  return `<div class="box stack"> <div class="row"><span class="pill">${statusName[t.status]}</span><b>${money(t.price)}</b></div>${pair(t, false)}${info(t)}<p>Mã chuyến<br><code>${t.id}</code></p><div class="row"><button class="link" data-copy="${t.id}">${I("copy")} Sao chép mã</button>${linkMap(t.pickup, t.drop)}</div>${t.paid ? '<b class="success">Đã thu tiền</b>' : t.price && ["confirmed", "running", "done"].includes(t.status) ? `<button class="line" data-qr="${t.id}">${I("credit-card")} Thanh toán VietQR</button>` : ""}<button class="line" data-repeat="${fares.findIndex((r) => r[0] === t.pickup && r[1] === t.drop)}">Đặt lại tuyến</button></div>`;
+  return `<div class="box stack"> <div class="row"><span class="pill">${statusName[t.status]}</span><b>${money(t.price)}</b></div>${pair(t, false)}${info(t)}<p>Mã chuyến<br><code>${t.id}</code></p><div class="row"><button class="link" data-copy="${t.id}">${I("copy")} Sao chép mã</button>${linkMap(t.pickup, t.drop)}</div>${t.paid ? '<b class="success">Đã thu tiền</b>' : t.price && ["confirmed", "running", "done"].includes(t.status) ? `<button class="line" data-qr="${t.id}">${I("credit-card")} Thanh toán VietQR</button>` : ""}${fares.some(r => r[0] === t.pickup && r[1] === t.drop) ? `<button class="line" data-repeat="${fares.findIndex((r) => r[0] === t.pickup && r[1] === t.drop)}">Đặt lại tuyến</button>` : `<a class="line" href="/#book">Đặt chuyến mới</a>`}</div>`;
 }
 function receipt() {
   if (booked.test)
@@ -274,6 +295,7 @@ async function qr(id) {
 }
 function view() {
   dialog.close();
+  bookingDialog.close();
   const v = location.hash.slice(1);
   let title = "",
     html = "",
@@ -285,7 +307,6 @@ function view() {
   }
   if (v === "book") {
     title = "Đặt xe";
-    html = form();
     tab = 1;
   }
   if (v === "done" && booked) {
@@ -342,7 +363,8 @@ function view() {
     $("#order").oninput = () =>
       Object.assign(trip, Object.fromEntries(new FormData($("#order"))));
   updateTrip();
-  window.scrollTo(0, 0);
+  if (v === "book") openBooking();
+  else window.scrollTo(0, 0);
 }
 const back = () => {
   if (location.hash) {
@@ -356,7 +378,7 @@ const menu = () =>
     "Hà Tùng",
     [
       ["/", "house", "Trang chủ"],
-      ["/bang-gia", "tag", "Bảng giá 85 tuyến"],
+      ["/bang-gia", "tag", "Bảng giá ${fares.length} tuyến"],
       ["/#trips", "car-front", "Chuyến đi"],
       ["/#help", "headset", "Hỗ trợ"],
       ["/#install", "download", "Cài ứng dụng"],
@@ -384,8 +406,16 @@ document.addEventListener("click", async (e) => {
       await historyList();
       return;
     }
+    if (act === "expand-fares") {
+      const expanded = el.getAttribute("aria-expanded") !== "true";
+      $$("[data-extra-fare]").forEach(row => row.hidden = !expanded);
+      el.setAttribute("aria-expanded", String(expanded));
+      el.textContent = expanded ? "Thu gọn bảng giá" : "Xem thêm tuyến";
+      return;
+    }
     if (act === "menu") menu();
     if (act === "close") dialog.close();
+    if (act === "close-booking") back();
     if (act === "privacy") show("Quyền riêng tư", privacy);
     if (act === "pickup" || act === "drop") pick(act);
     if (d.from || d.to) {
@@ -393,13 +423,7 @@ document.addEventListener("click", async (e) => {
       setRoute(d.from || trip.pickup, d.to || trip.drop);
     }
     if (act === "swap") {
-      if (fares.find((r) => r[0] === trip.drop && r[1] === trip.pickup))
-        setRoute(trip.drop, trip.pickup);
-      else
-        show(
-          "Chiều về",
-          blank("Chiều ngược lại chưa niêm yết. Nhắn Hà Tùng để hỏi giá."),
-        );
+      setRoute(trip.drop, trip.pickup);
     }
     if (d.group || d.list) return filterList(d);
     if (d.model) {
@@ -409,7 +433,7 @@ document.addEventListener("click", async (e) => {
       $$("[data-model]").forEach((b) =>
         b.setAttribute("aria-pressed", String(b.dataset.model === trip.car)),
       );
-      $("#order .total").textContent = money(price());
+      $("#order .total").textContent = quoteMoney(price());
       return;
     }
     if (d.route || d.repeat) {
@@ -489,7 +513,7 @@ document.addEventListener("submit", async (e) => {
     if (f.id !== "order") return;
     Object.assign(trip, x);
     if (!trip.date || !trip.time || trip.date + "T" + trip.time <= isoVN()) {
-      $("#date").focus();
+      $("#book-date").focus();
       throw Error("Vui lòng chọn ngày và giờ đón trong tương lai.");
     }
     if (
@@ -502,6 +526,9 @@ document.addEventListener("submit", async (e) => {
     if (!/^(0\d{9,10}|\+[1-9]\d{7,14})$/.test(phone(x.phone)))
       throw Error("Vui lòng kiểm tra số điện thoại.");
     b.textContent = "Đang gửi…";
+    if (!trip.pickup.trim() || !trip.drop.trim() || trip.pickup.trim().toLocaleLowerCase("vi") === trip.drop.trim().toLocaleLowerCase("vi")) throw Error("Vui lòng nhập điểm đón và điểm đến khác nhau.");
+    trip.from = trip.from?.trim() || trip.pickup;
+    trip.to = trip.to?.trim() || trip.drop;
     trip.id ||= uuid();
     booked = await post("book", trip);
     for (let k of ["name", "phone", "from", "to", "flight", "note", "id"])

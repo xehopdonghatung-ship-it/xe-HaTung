@@ -11,6 +11,7 @@ export const statusName = {
 };
 export const money = (n) =>
   n == null ? "Cần báo giá" : Number(n).toLocaleString("vi-VN") + "đ";
+export const quoteMoney = (n) => n == null ? money(n) : "≈ " + money(n);
 export const isoVN = (ms = Date.now()) =>
   new Date(ms + 25200000).toISOString().slice(0, 16);
 export const vi = (d) => d.split("-").reverse().join("/");

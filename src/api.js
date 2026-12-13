@@ -73,12 +73,13 @@ function date(d, t) {
 export function booking(x) {
   const r = fares.find((z) => z[0] === x.pickup && z[1] === x.drop);
   check(
-    r &&
-      idOK(x.id) &&
+    idOK(x.id) &&
       idOK(x.device) &&
       ["5", "7"].includes(x.car) &&
       ["one", "round"].includes(x.tripType),
   );
+  const pickup = clean(x.pickup, 130, true), drop = clean(x.drop, 130, true);
+  check(pickup.toLocaleLowerCase("vi") !== drop.toLocaleLowerCase("vi"), "Điểm đến cần khác điểm đón.");
   const max = x.car === "5" ? 4 : 6;
   check(/^[1-6]$/.test(x.pax) && +x.pax <= max, "Số khách vượt sức chứa.");
   const start = date(x.date, x.time),
@@ -93,8 +94,8 @@ export function booking(x) {
     phone: tel,
     car: x.car,
     pax: String(x.pax),
-    pickup: r[0],
-    drop: r[1],
+    pickup,
+    drop,
     from: clean(x.from, 130, true),
     to: clean(x.to, 130, true),
     flight: clean(x.flight, 40),
@@ -106,7 +107,7 @@ export function booking(x) {
     note: clean(x.note, 155),
     lang: "vi",
   };
-  return { data, start, price: round ? null : r[x.car === "5" ? 2 : 3] };
+  return { data, start, price: round ? null : (r?.[x.car === "5" ? 2 : 3] ?? null) };
 }
 // Existing Hà Tùng Pages API keeps the Telegram token and enforces its own UUID ledger.
 export async function notify(
