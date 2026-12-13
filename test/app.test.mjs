@@ -38,11 +38,11 @@ const x = {
   to: "Trung tâm",
   price: 1,
 };
-test("V3.6 holds 85 distinct ordered pairs and all 170 server prices", async () => {
-  assert.equal(new Set(fares.map((r) => r[0] + "|" + r[1])).size, 85);
+test("Current live fares retain 74 distinct pairs and all 148 server prices", async () => {
+  assert.equal(new Set(fares.map((r) => r[0] + "|" + r[1])).size, 74);
   assert.equal(
     await hash(JSON.stringify(fares)),
-    "3163802d1f8a0a39e07d148a7d78a8cf09be9280ea0f16013406ad0bf2b4529e",
+    "89f0cf416ad80f53df6546c9d5e8b1237889bd69e7f2f5d0700ac0b37c410a54",
   );
   for (const [pickup, drop, p5, p7] of fares)
     for (const [car, p] of [
@@ -60,7 +60,8 @@ test("Reject invalid requests, validate times in Vietnam, quote returns separate
     { date: "2000-01-01" },
     { car: "4" },
     { tripType: "round" },
-    { drop: "Không có" },
+    { drop: "" },
+    { drop: x.pickup },
     { device: "" },
   ])
     assert.throws(() => booking({ ...x, ...invalid }));
@@ -216,4 +217,14 @@ test("Direct Telegram accepts confirmed delivery only and does not fail over on 
   };
   assert.equal(await dispatch(x, env), "uncertain");
   assert.equal(count, 2);
+});
+
+test("Custom routes keep contact and addresses and never accept a client price", () => {
+  const result = booking({...x, pickup: "Khách sạn riêng <A>", drop: "Địa chỉ riêng B", price: 1});
+  assert.equal(result.price, null);
+  assert.equal(result.data.pickup, "Khách sạn riêng <A>");
+  assert.equal(result.data.name, x.name);
+  assert.equal(result.data.phone, x.phone);
+  assert.equal(result.data.from, x.from);
+  assert.equal(result.data.to, x.to);
 });
