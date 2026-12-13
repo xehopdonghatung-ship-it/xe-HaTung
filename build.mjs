@@ -119,12 +119,12 @@ page(
   "/",
   home,
   "Xe sân bay Cam Ranh – Phan Rang & xe du lịch | Hà Tùng",
-  "Đặt xe riêng 5 hoặc 7 chỗ từ sân bay Cam Ranh đi Phan Rang, Ninh Chữ, Vĩnh Hy. Tra 85 tuyến xe du lịch Hà Tùng. Gọi 0522 037 037.",
+  `Đặt xe riêng 5 hoặc 7 chỗ từ sân bay Cam Ranh đi Phan Rang, Ninh Chữ, Vĩnh Hy. Tra ${fares.length} tuyến xe du lịch Hà Tùng. Gọi 0522 037 037.`,
 );
 page(
   "/bang-gia",
   prices,
-  "Bảng giá 85 tuyến xe 5 và 7 chỗ | Hà Tùng Phan Rang",
+  `Bảng giá ${fares.length} tuyến xe 5 và 7 chỗ | Hà Tùng Phan Rang`,
   "Tìm giá xe riêng từ Phan Rang, Vĩnh Hy, Ninh Chữ, Nha Trang và sân bay Cam Ranh. Chọn tuyến và đặt xe Hà Tùng trực tuyến.",
 );
 page(

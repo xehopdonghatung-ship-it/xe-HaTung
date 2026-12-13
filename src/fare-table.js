@@ -1,4 +1,4 @@
-import { airport, city, fares, money, norm, alias, txt } from "./common.js";
+import { airport, city, fares, quoteMoney as money, norm, alias, txt } from "./common.js";
 
 export const pageSize = 4;
 const bay = "Vĩnh Hy",
@@ -74,7 +74,7 @@ function row({ id, from, to }, scoped, interactive) {
 }
 function table(list, title, group, interactive = true) {
   const scoped = origins.includes(group);
-  return `<table class="hp-table" aria-label="Giá xe một chiều${scoped ? " từ " + txt(group) : ""}"><thead><tr><th scope="col">${title}</th><th scope="col">Xe 5 chỗ</th><th scope="col">Xe 7 chỗ</th></tr></thead><tbody>${list.map((r) => row(r, scoped, interactive)).join("")}</tbody></table>`;
+  return `<table class="hp-table" aria-label="Giá tham khảo một chiều${scoped ? " từ " + txt(group) : ""}"><thead><tr><th scope="col">${title}</th><th scope="col">Xe 5 chỗ</th><th scope="col">Xe 7 chỗ</th></tr></thead><tbody>${list.map((r) => row(r, scoped, interactive)).join("")}</tbody></table>`;
 }
 export function farePage(group = "featured", query = "", start = 0) {
   const list = routes(group, query),
@@ -111,7 +111,7 @@ export function farePicker(icon) {
     .join("");
   return `<div class="hp">
     <div class="hp-head"><div class="hp-inner">
-      <div class="hp-title"><h1>Bảng giá xe</h1><span>${fares.length} tuyến · Một chiều</span></div>
+      <div class="hp-title"><h1>Bảng giá tham khảo</h1><span>${fares.length} tuyến · Một chiều</span></div>
       <div class="hp-search">${icon("search")}<input id="q" class="hp-query" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-label="${placeholder()}" placeholder="${placeholder()}"><button class="hp-clear" data-list="clear" aria-label="Xóa tìm kiếm" hidden>${icon("x")}</button></div>
     </div></div>
     <div class="hp-inner hp-main">

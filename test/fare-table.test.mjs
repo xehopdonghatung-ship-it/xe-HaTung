@@ -1,17 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fares, money } from "../src/common.js";
+import { fares, quoteMoney as money } from "../src/common.js";
 import { routes, origins, farePage, pageSize } from "../src/fare-table.js";
 
 test("Four featured airport routes, five pickup groups and a four-row page", () => {
   assert.equal(pageSize, 4);
   assert.deepEqual(
     routes().map((r) => r.id),
-    [5, 41, 6, 61],
+    [5, 28, 6, 38],
   );
   assert.deepEqual(
     origins.map((g) => routes(g).length),
-    [14, 31, 23, 16, 1],
+    [14, 18, 13, 11, 18],
   );
   const seen = new Set();
   for (const group of origins) {
@@ -34,9 +34,9 @@ test("Four featured airport routes, five pickup groups and a four-row page", () 
       }
     }
   }
-  assert.equal(seen.size, 85);
-  assert.equal(routes("all").length, 85);
-  assert.match(farePage("all", "", 84), /85–85 \/ 85 tuyến/);
+  assert.equal(seen.size, 74);
+  assert.equal(routes("all").length, 74);
+  assert.match(farePage("all", "", 72), /73–74 \/ 74 tuyến/);
 });
 test("Search handles directions, aliases, accents and empty groups", () => {
   assert.deepEqual(
@@ -45,13 +45,13 @@ test("Search handles directions, aliases, accents and empty groups", () => {
   );
   assert.deepEqual(
     routes("all", "Từ Vĩnh Hy đến sân bay Cam Ranh").map((x) => x.id),
-    [61],
+    [38],
   );
   assert.deepEqual(
     routes("Phan Rang", "da lat").map((x) => x.id),
-    [30],
+    [21],
   );
-  assert.equal(routes("featured", "ninh chu").length, 2);
-  assert.match(farePage("Ninh Chữ", "da lat"), /data-list="broaden"/);
+  assert.equal(routes("featured", "ninh chu").length, 19);
+  assert.match(farePage("Ninh Chữ", "xyz"), /data-list="broaden"/);
   assert.match(farePage("all", "xyz"), /data-list="clear"/);
 });
