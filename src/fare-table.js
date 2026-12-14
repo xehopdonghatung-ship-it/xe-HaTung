@@ -1,3 +1,4 @@
+import { routePath } from "./route-seo.js";
 import { airport, city, fares, quoteMoney as money, norm, alias, txt } from "./common.js";
 
 export const pageSize = 4;
@@ -64,7 +65,7 @@ function row({ id, from, to }, scoped, interactive) {
   const name = scoped
     ? `<div class="hp-dest"><i aria-hidden="true">→</i>${txt(to)}</div>`
     : `<div class="hp-trip"><span>${txt(short(from))}</span><b>${txt(short(to))}</b></div>`;
-  return `<tr><th scope="row">${name}</th>${[5, 7]
+  return `<tr><th scope="row">${name}${routePath(from,to) ? `<a class="hp-route-detail" href="${routePath(from,to)}">Xe ${txt(from)} đi ${txt(to)}</a>` : ""}</th>${[5, 7]
     .map((car, k) => {
       const price = money(fares[id][k + 2]);
       if (!interactive) return `<td>${price}</td>`;

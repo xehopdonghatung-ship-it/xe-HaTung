@@ -4,7 +4,7 @@ self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
       .open(VERSION)
-      .then((c) => c.addAll(LIST))
+      .then((c) => c.addAll(LIST.filter(p=>p!=="/qr.js" && (!p.startsWith("/img/") || p==="/img/icon-192.png"))))
       .then(() => self.skipWaiting()),
   ),
 );

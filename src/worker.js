@@ -33,6 +33,7 @@ export default {
       "Content-Security-Policy":
         "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com",
       "Cache-Control":
+        /-[a-f0-9]{8}\.webp$/.test(p) ? "public,max-age=31536000,immutable" :
         p.startsWith("/img/") || p.endsWith(".woff2")
           ? "public,max-age=86400"
           : "no-cache",

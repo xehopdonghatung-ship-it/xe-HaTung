@@ -284,12 +284,23 @@ async function historyList() {
 }
 const historyUI = () =>
   `<form class="box stack" id="lookup"><h2>Tra cứu bằng mã chuyến</h2><label class="field">Mã chuyến<input name="id" required placeholder="Nhập mã đã nhận"></label><label class="field">Số điện thoại đặt xe<input type="tel" name="phone" required></label><button class="primary">Tra cứu</button><p role="alert" class="error"></p></form><div id="found"></div><div class="row"><h2>Trên thiết bị này</h2><button data-act="refresh" class="icon" aria-label="Tải lại">${I("refresh-cw")}</button></div><div role="status" class="stack" id="records">Đang tải…</div><button class="line" data-act="forget">Quên lịch sử trên máy</button>`;
+let qrLibrary;
+function loadQrLibrary() {
+  if (window.QRCode) return Promise.resolve();
+  if (!qrLibrary) qrLibrary = new Promise((resolve,reject)=>{
+    const script=document.createElement("script"); script.src="/qr.js";
+    script.onload=resolve; script.onerror=()=>{qrLibrary=null;script.remove();reject(Error("Chưa tải được mã thanh toán. Vui lòng thử lại."));};
+    document.head.append(script);
+  });
+  return qrLibrary;
+}
 async function qr(id) {
   const x = await post("qr", { id, phone: lookup[id] || "" });
   show(
     "Chuyển khoản VietQR",
     `<div class="stack center"><canvas id="code"></canvas><strong class="total">${money(x.amount)}</strong><b>${txt(x.bank.name)}</b><p>${txt(x.bank.bin)} · STK ${txt(x.bank.account)}</p><b>Nội dung HT${id.slice(0, 8).toUpperCase()}</b><p>Kiểm tra tên người nhận và số tiền trên ứng dụng ngân hàng. Chỉ chuyển một lần. Hà Tùng đối soát thủ công.</p><a class="line" id="saveQr" download="Ha-Tung-QR.png">Lưu mã QR</a></div>`,
   );
+  await loadQrLibrary();
   await window.QRCode.toCanvas($("#code"), x.qr, { width: 238, margin: 4 });
   $("#saveQr").href = $("#code").toDataURL();
 }
