@@ -27,3 +27,12 @@ test('Responsive hero preserves dimensions and QR loads on demand for guests but
  assert.ok(readFileSync('src/client.js','utf8').includes('await loadQrLibrary()'));
  assert.ok(readFileSync('src/sw.js','utf8').includes('!p.startsWith("/img/")'));
 });
+test('Homepage offers the complete booking form directly without the old price-only step',()=>{
+ const booking=home.slice(home.indexOf('class="trip box home-booking"'),home.indexOf('<div class="wrap below">'));
+ for(const name of ['pickup','drop','tripType','name','phone','car','date','time','returnDate','returnTime']) assert.ok(booking.includes(`name="${name}"`),name);
+ assert.ok(booking.includes('data-act="booking-swap"'));
+ assert.ok(booking.includes('Gửi yêu cầu đặt xe'));
+ assert.ok(!booking.includes('data-act="see"'));
+ assert.equal((home.match(/id="order"/g)||[]).length,1);
+ assert.ok(booking.includes('class="booking-return" hidden'));
+});

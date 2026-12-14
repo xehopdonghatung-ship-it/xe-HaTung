@@ -1700,3 +1700,6 @@ code {
 @media(max-width:600px){.booking-modal{height:auto;max-height:94svh;width:calc(100% - 16px);max-width:540px;margin:auto;border-radius:20px}.booking-v2{padding:20px 16px calc(20px + env(safe-area-inset-bottom))}.booking-head{padding:22px 16px}.booking-dates{gap:8px}}
 
 .booking-swap .i{width:18px;height:18px;vertical-align:middle}
+/* Full booking directly in the homepage hero card. */
+.home-booking{overflow:visible}.home-booking>h2{font-size:22px;margin:2px 0 18px;color:var(--navy)}.home-booking .booking-v2{padding:0;gap:16px}.home-booking .booking-v2 .primary{margin:0}.home-booking .booking-route input{font-weight:400}.home-booking .booking-content details .stack{padding-bottom:0}.home-booking .booking-v2 .total{font-size:18px}.home-booking .booking-quote .row{justify-content:space-between}.home-booking .booking-v2 select{appearance:auto}.home-booking .booking-dates .field{overflow:hidden}
+@media(min-width:1000px){#home{align-items:start}.home-booking{padding:24px}.hero{min-height:480px}.home-booking .booking-v2{gap:14px}}

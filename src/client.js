@@ -22,6 +22,7 @@ import {
   times,
   linkMap,
   blank,
+  bookingForm,
 } from "./ui.js";
 const bookingDialog = document.createElement("dialog");
 bookingDialog.className = "booking-modal";
@@ -209,41 +210,27 @@ function cars() {
   const round = trip.tripType === "round";
   return `<div class="box">${pair()}<div class="row">${linkMap(trip.pickup, trip.drop)}<b>${round ? "Khứ hồi" : "Một chiều"}</b></div>${times()}${round ? times("return") : ""}</div><h2>Giá theo loại xe</h2>${[5, 7].map((c, j) => `<article class="box prices"><img src="/img/${c}.webp" alt="Minh họa xe ${c} chỗ"><div><h3>Xe ${c} chỗ</h3><strong>${quoteMoney(round ? null : fare()?.[j + 2])}</strong><button class="primary" data-car="${c}">Đặt xe ngay ${I("arrow-right")}</button></div></article>`).join("")}<div class="row"><b>Cần tư vấn chọn xe?</b> ${zalo}</div><p class="note">${round ? "Hà Tùng sẽ báo giá theo lịch đi và về." : "Giá tham khảo cho một chiều. Hà Tùng sẽ gọi để chốt giá và xác nhận điểm đón."}</p>`;
 }
-const field = (
-  key,
-  label,
-  placeholder = "",
-  type = "text",
-  max = 130,
-  required = true,
-) =>
-  `<label class="field">${label}<input type="${type}" id="book-${key}" name="${key}" placeholder="${placeholder}" maxlength="${max}" value="${txt(trip[key])}" ${required ? "required" : ""} autocomplete="${key === "name" ? "name" : key === "phone" ? "tel" : "off"}"></label>`;
-function vehicleChoice() {
-  return `<div role="group" aria-label="Chọn loại xe" class="hp-models">${[5,7].map((car)=>`<button type="button" class="hp-model" data-model="${car}" aria-pressed="${+trip.car===car}"><span>Xe ${car} chỗ</span><strong>${quoteMoney(trip.tripType === "round" ? null : fare()?.[car===5?2:3])}</strong></button>`).join("")}</div>`;
-}
-function form() {
-  trip.pax = Math.min(trip.pax, +trip.car - 1);
-  const places = [...new Set(fares.flatMap(r=>r.slice(0,2)))];
-  const schedule = (prefix="") => `<div class="booking-dates">${["date","time"].map((type,i)=>{const key=prefix ? prefix+(i ? "Time":"Date") : type;return `<label class="field">${prefix ? (i ? "Giờ về":"Ngày về") : (i ? "Giờ đón":"Ngày đón")}<input type="${type}" id="book-${key}" name="${key}" value="${txt(trip[key])}" ${type==="date" ? `min="${prefix && trip.date || isoVN().slice(0,10)}"` : ""} ${!prefix || trip.tripType==="round" ? "required":""}></label>`;}).join("")}</div>`;
-  return `<form id="order" class="stack booking-content booking-v2"><div class="booking-route"><label class="field">Điểm đón<div class="booking-input">${I("map-pin")}<input name="pickup" required maxlength="130" list="booking-places" value="${txt(trip.pickup)}" placeholder="Anh chị muốn đón ở đâu?" autocomplete="off"></div></label><button class="booking-swap" type="button" data-act="booking-swap" aria-label="Đảo điểm đón và điểm đến">${I("arrow-up-down")}</button><label class="field">Điểm đến<div class="booking-input">${I("map-pin")}<input name="drop" required maxlength="130" list="booking-places" value="${txt(trip.drop)}" placeholder="Nơi anh chị muốn đến" autocomplete="off"></div></label></div><datalist id="booking-places">${places.map(p=>`<option value="${txt(p)}"></option>`).join("")}</datalist><p class="note">Chọn gợi ý hoặc nhập địa chỉ cụ thể của anh chị.</p><div class="booking-segments" role="group" aria-label="Hình thức chuyến đi">${[["one","Một chiều"],["round","Khứ hồi"]].map(([v,l])=>`<label><input type="radio" name="tripType" value="${v}" ${trip.tripType===v ? "checked":""}><span>${l}</span></label>`).join("")}</div>${field("name","Họ và tên","Tên của anh chị","text",75)}${field("phone","Số điện thoại","Số để Hà Tùng liên hệ","tel",30)}<label class="field">Loại xe<select name="car">${[5,7].map(c=>`<option value="${c}" ${+trip.car===c ? "selected":""}>Xe ${c} chỗ</option>`).join("")}</select></label>${schedule()}<div class="booking-return" ${trip.tripType==="round" ? "":"hidden"}>${schedule("return")}</div><details><summary>Thêm điểm hẹn và ghi chú ${I("chevron-down")}</summary><div class="stack">${field("from","Điểm hẹn đón cụ thể","Số nhà, khách sạn hoặc ga sân bay","text",130,false)}${field("to","Điểm trả cụ thể","Địa chỉ trả khách","text",130,false)}${field("flight","Mã chuyến bay (nếu có)","Ví dụ VN1340","text",40,false)}<div class="row"><b>Số khách</b><div class="row stepper"><button type="button" data-act="minus" aria-label="Giảm số khách">−</button><b id="pax">${trip.pax}</b><button type="button" data-act="plus" aria-label="Tăng số khách">+</button></div></div><label class="field">Ghi chú<textarea name="note" maxlength="155" rows="3" placeholder="Hành lý hoặc điều anh chị cần hỗ trợ…">${txt(trip.note)}</textarea></label></div></details><div class="booking-quote"><div class="row"><b>Giá tham khảo</b><strong class="total">${quoteMoney(price())}</strong></div><p class="note" id="quote-note">Anh chị cứ gửi lịch trình nhé. Hà Tùng sẽ tư vấn và báo giá phù hợp để anh chị cân nhắc trước khi xác nhận chuyến xe.</p></div><p class="error" role="alert" id="error"></p><button class="primary" type="submit">Gửi yêu cầu đặt xe</button><p class="center note">Hà Tùng sẽ liên hệ xác nhận lịch đón và giá chuyến đi.</p></form>`;
-}
+function form() { return bookingForm(trip); }
 function openBooking() {
   bookingDialog.innerHTML = `<div class="booking-head row"><div><small>HÀ TÙNG · XE HỢP ĐỒNG</small><h2>Đặt chuyến xe của bạn</h2></div><button class="icon" data-act="close-booking" aria-label="Đóng đặt xe">${I("x")}</button></div>${form()}`;
   if (!bookingDialog.open) bookingDialog.showModal();
   bookingDialog.scrollTop = 0;
-  $("#order").oninput = () => {
+  wireBooking(bookingDialog);
+  updateTrip();
+}
+function wireBooking(root) {
+  root.querySelector("#order").oninput = () => {
     Object.assign(trip, Object.fromEntries(new FormData($("#order"))));
     trip.pax = Math.min(+trip.pax, +trip.car - 1);
     $("#pax").textContent = trip.pax;
     const round = trip.tripType === "round";
     $(".booking-return").hidden = !round;
-    bookingDialog.querySelectorAll(".booking-return input").forEach(e => e.required = round);
-    bookingDialog.querySelector('[name="returnDate"]').min = trip.date || isoVN().slice(0,10);
+    root.querySelectorAll(".booking-return input").forEach(e => e.required = round);
+    root.querySelector('[name="returnDate"]').min = trip.date || isoVN().slice(0,10);
     $("#order .total").textContent = quoteMoney(price());
     $("#quote-note").textContent = price() == null ? "Anh chị để lại thông tin nhé, Hà Tùng sẽ liên hệ tư vấn và gửi giá phù hợp với hành trình trước khi anh chị quyết định đặt xe." : "Đây là giá tham khảo một chiều. Hà Tùng sẽ liên hệ xác nhận giá và lịch đón để anh chị yên tâm trước chuyến đi.";
-    bookingDialog.querySelectorAll("[data-model]").forEach(b=>b.querySelector("strong").textContent=quoteMoney(trip.tripType === "round" ? null : fare()?.[b.dataset.model === "5" ? 2 : 3]));
+    root.querySelectorAll("[data-model]").forEach(b=>b.querySelector("strong").textContent=quoteMoney(trip.tripType === "round" ? null : fare()?.[b.dataset.model === "5" ? 2 : 3]));
   };
-  updateTrip();
 }
 bookingDialog.addEventListener("cancel", e=> { e.preventDefault(); back(); });
 const privacy = `<div class="stack"><p>Hà Tùng dùng tên, số điện thoại, địa điểm và lịch trình để báo giá, xác nhận, phân công tài xế và đối soát. Đơn được lưu trong hệ thống Cloudflare và gửi vào kênh Telegram của bộ phận điều xe.</p><p>Thiết bị lưu mã ngẫu nhiên để tra cứu lịch sử. Chọn “Quên lịch sử trên máy” nếu dùng chung điện thoại. Để yêu cầu sửa hoặc xóa thông tin, gọi 0522 037 037.</p><p>Khi bạn mở Google Maps, hai địa danh của tuyến sẽ được chuyển sang Google. Mã QR được tạo ngay trên máy. Hà Tùng không yêu cầu mã OTP hay mật khẩu ngân hàng.</p></div>`;
@@ -313,6 +300,7 @@ async function qr(id) {
 function view() {
   dialog.close();
   bookingDialog.close();
+  bookingDialog.innerHTML = "";
   const v = location.hash.slice(1);
   let title = "",
     html = "",
@@ -376,9 +364,10 @@ function view() {
     list();
   }
   if ($("#records")) historyList();
-  if ($("#order"))
-    $("#order").oninput = () =>
-      Object.assign(trip, Object.fromEntries(new FormData($("#order"))));
+  if (main.querySelector(".home-booking")) {
+    main.querySelector(".home-booking").innerHTML = `<h2>Đặt xe cùng Hà Tùng</h2>${form()}`;
+    wireBooking(main);
+  }
   updateTrip();
   if (v === "book") openBooking();
   else window.scrollTo(0, 0);
@@ -561,7 +550,7 @@ document.addEventListener("submit", async (e) => {
     if (booked.delivery === "sent" && !booked.test) window.htTrack?.("generate_lead", {currency:"VND"});
     for (let k of ["name", "phone", "from", "to", "flight", "note", "id"])
       delete trip[k];
-    if (location.hash === "#book") {
+    if (f.id === "order") {
       history.replaceState(null, "", "#done");
       view();
     } else snack("Đã nhận đơn. Xem trong Chuyến đi.");
