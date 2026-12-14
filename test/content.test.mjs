@@ -36,6 +36,7 @@ test('Homepage keeps the compact widget with inline editable locations and modal
  assert.ok(!home.includes('data-act="pickup"'));
  assert.ok(!home.includes('data-act="drop"'));
  const client=readFileSync('src/client.js','utf8');
- assert.ok(client.includes('el.oninput = () => { trip[k] = el.value; }'));
+ assert.ok(client.includes('el.dataset.edited = "true"; trip[k] = el.value;'));
+ assert.ok(client.includes('!el.dataset.edited && el.value === el.defaultValue')); 
  assert.ok(client.includes('if (act === "home-book")'));
 });
