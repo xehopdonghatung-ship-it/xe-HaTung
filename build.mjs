@@ -50,7 +50,7 @@ for (const n of ["client", "admin", "qr"]) {
   add("/" + n + ".js", r.outputFiles[0].contents, js);
 }
 const iconSheet = read("src/icons.svg", "utf8");
-function page(path, body, title, desc) {
+function page(path, body, title, desc, service = null) {
   const admin = path === "/quan-tri";
   const company = {
     "@type": "LocalBusiness",
@@ -90,6 +90,7 @@ function page(path, body, title, desc) {
       {"@type": "WebPage", "@id": base + path + "#page", url: base + path, name: title, description: desc, inLanguage: "vi", isPartOf: {"@id": base + "/#website"}},
       ...(path !== "/" ? [{"@type":"BreadcrumbList", itemListElement:[{"@type":"ListItem",position:1,name:"Trang chủ",item:base+"/"},{"@type":"ListItem",position:2,name:title.split("|")[0].trim(),item:base+path}]}] : []),
       ...(["/", "/dich-vu", "/bang-gia"].includes(path) ? [{"@type":"Service",name:"Đưa đón sân bay Cam Ranh và xe du lịch Phan Rang",provider:{"@id":company["@id"]},url:base+"/dich-vu",description:"Xe riêng 5 và 7 chỗ. Giá tham khảo, xác nhận theo hành trình trước chuyến đi."}] : []),
+      ...(service ? [{"@type":"Service","@id":base+path+"#service",name:service.name,serviceType:"Xe riêng đưa đón sân bay",url:base+path,provider:{"@id":company["@id"]},areaServed:[service.from,service.to],description:desc,mainEntityOfPage:{"@id":base+path+"#page"}}] : []),
       ...(path === "/"
         ? [
             {
@@ -105,7 +106,7 @@ function page(path, body, title, desc) {
     ],
   };
   const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${txt(title)}</title><meta name="description" content="${txt(desc)}"><meta name="theme-color" content="#042344"><link rel="icon" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/icon-192.png"><link rel="stylesheet" href="/app.css"><link rel="preload" href="/latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/vi.woff2" as="font" type="font/woff2" crossorigin>${admin ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${base + path}"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${txt(title)}"><meta name="twitter:description" content="${txt(desc)}"><meta name="twitter:image" content="${base}/img/coast.webp"><meta property="og:site_name" content="Hà Tùng Xe Hợp Đồng"><meta property="og:image:alt" content="Hà Tùng xe sân bay và du lịch Phan Rang"><meta property="og:locale" content="vi_VN"><meta property="og:type" content="website"><meta property="og:title" content="${txt(title)}"><meta property="og:description" content="${txt(desc)}"><meta property="og:image" content="${base}/img/coast.webp"><meta property="og:url" content="${base + path}"><script type="application/ld+json">${JSON.stringify(structured)}</script>`}
-${admin ? "" : '<script async src="https://www.googletagmanager.com/gtag/js?id=G-D088MCH80Y"></script><script defer src="/analytics.js"></script>'}<script defer src="/qr.js"></script><script defer src="/${admin ? "admin" : "client"}.js"></script></head><body class="${admin ? "admin" : "guest"}">${iconSheet}<a class="skip-link" href="#main-content">Đến nội dung chính</a>${header}<main id="main-content">${body}</main>${admin ? "" : nav}<dialog></dialog><div role="status" id="snack"></div></body></html>`;
+${admin ? "" : '<script async src="https://www.googletagmanager.com/gtag/js?id=G-D088MCH80Y"></script><script defer src="/analytics.js"></script>'}${admin ? '<script defer src="/qr.js"></script>' : ""}<script defer src="/${admin ? "admin" : "client"}.js"></script></head><body class="${admin ? "admin" : "guest"}">${iconSheet}<a class="skip-link" href="#main-content">Đến nội dung chính</a>${header}<main id="main-content">${body}</main>${admin ? "" : nav}<dialog></dialog><div role="status" id="snack"></div></body></html>`;
   add(path, html, "text/html; charset=utf-8");
 }
 page(
@@ -120,7 +121,7 @@ page(
   `Bảng giá ${fares.length} tuyến xe 5 và 7 chỗ | Hà Tùng Phan Rang`,
   "Tìm giá xe riêng từ Phan Rang, Vĩnh Hy, Ninh Chữ, Nha Trang và sân bay Cam Ranh. Chọn tuyến và đặt xe Hà Tùng trực tuyến.",
 );
-for (const p of contentPages) page(p.path, p.body, p.title, p.desc);
+for (const p of contentPages) page(p.path, p.body, p.title, p.desc, p.service);
 page(
   "/quan-tri",
   '<p class="wrap">Đang mở trang điều hành…</p>',
