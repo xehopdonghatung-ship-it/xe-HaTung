@@ -128,7 +128,13 @@ function pick(key) {
 }
 function updateTrip() {
   for (const k of ["pickup", "drop"])
-    if ($("#" + k)) $("#" + k).textContent = trip[k];
+    if ($("#" + k)) {
+      const el = $("#" + k);
+      if (el.tagName === "INPUT") {
+        if (document.activeElement !== el) el.value = trip[k];
+        el.oninput = () => { trip[k] = el.value; };
+      } else el.textContent = trip[k];
+    }
   if ($("#round")) $("#round").hidden = trip.tripType !== "round";
   $$(".radios input").forEach((x) => {
     x.checked = x.value === trip.tripType;
@@ -364,10 +370,6 @@ function view() {
     list();
   }
   if ($("#records")) historyList();
-  if (main.querySelector(".home-booking")) {
-    main.querySelector(".home-booking").innerHTML = `<h2>Đặt xe cùng Hà Tùng</h2>${form()}`;
-    wireBooking(main);
-  }
   updateTrip();
   if (v === "book") openBooking();
   else window.scrollTo(0, 0);
@@ -436,6 +438,16 @@ document.addEventListener("click", async (e) => {
       f.elements.pickup.value = trip.pickup;
       f.elements.drop.value = trip.drop;
       f.dispatchEvent(new Event("input", {bubbles:true}));
+      return;
+    }
+    if (act === "home-book") {
+      trip.pickup = main.querySelector('[data-home-place="pickup"]').value.trim();
+      trip.drop = main.querySelector('[data-home-place="drop"]').value.trim();
+      if (!trip.pickup || !trip.drop) {
+        main.querySelector(`[data-home-place="${trip.pickup ? "drop" : "pickup"}"]`).focus();
+        return snack("Anh chị nhập điểm đón và điểm đến nhé.");
+      }
+      go("book");
       return;
     }
     if (act === "swap") {
