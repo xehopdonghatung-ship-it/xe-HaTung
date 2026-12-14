@@ -40,3 +40,18 @@ test('Homepage keeps the compact widget with inline editable locations and modal
  assert.ok(client.includes('!el.dataset.edited && el.value === el.defaultValue')); 
  assert.ok(client.includes('if (act === "home-book")'));
 });
+test('All six route stories use real local photos with credits and retain the correct fare actions',()=>{
+ for(const [from,to,path] of routePages){
+  const page=contentPages.find(p=>p.path===path);
+  assert.ok(page.body.includes('class="wrap route-editorial"'));
+  assert.equal((page.body.match(/<h1>/g)||[]).length,1);
+  assert.ok(page.body.includes('creativecommons.org/licenses/by-sa/4.0/'));
+  for(const match of page.body.matchAll(/src="(\/img\/[^\"]+)"/g)) assert.ok(readFileSync('public'+match[1]).length>0);
+  assert.ok(page.body.includes('loading="eager"'));
+  assert.ok(page.body.includes('loading="lazy"'));
+  assert.ok(page.body.includes('class="route-booking"'));
+ }
+ assert.ok(home.includes('class="home-fares"'));
+ assert.ok(home.includes('class="journey-grid"'));
+ assert.ok(home.includes('class="site-footer"'));
+});
