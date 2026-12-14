@@ -132,7 +132,14 @@ function updateTrip() {
       const el = $("#" + k);
       if (el.tagName === "INPUT") {
         if (document.activeElement !== el) el.value = trip[k];
-        el.oninput = () => { trip[k] = el.value; };
+        el.onfocus = () => {
+          if (!el.dataset.edited && el.value === el.defaultValue) {
+            el.value = "";
+            trip[k] = "";
+            el.dataset.edited = "true";
+          }
+        };
+        el.oninput = () => { el.dataset.edited = "true"; trip[k] = el.value; };
       } else el.textContent = trip[k];
     }
   if ($("#round")) $("#round").hidden = trip.tripType !== "round";
