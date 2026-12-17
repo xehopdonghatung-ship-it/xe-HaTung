@@ -41,7 +41,7 @@ self.addEventListener("fetch", (e) => {
       try {
         const res = await fetch(e.request);
         if (cache && res.ok && res.type === "basic" && !u.search)
-          await cache.put(p, res.clone()).catch(() => {});
+          e.waitUntil(cache.put(p, res.clone()).catch(() => {}));
         return res;
       } catch {
         return (await cached()) || Response.error();
