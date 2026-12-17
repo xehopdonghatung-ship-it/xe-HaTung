@@ -82,7 +82,11 @@ export function booking(x) {
   const pickup = clean(x.pickup, 130, true), drop = clean(x.drop, 130, true);
   check(pickup.toLocaleLowerCase("vi") !== drop.toLocaleLowerCase("vi"), "Điểm đến cần khác điểm đón.");
   const max = x.car === "5" ? 4 : 6;
-  check(/^[1-6]$/.test(x.pax) && +x.pax <= max, "Số khách vượt sức chứa.");
+  check(
+    (typeof x.pax === "string" || typeof x.pax === "number") &&
+      /^[1-6]$/.test(String(x.pax)) && +x.pax <= max,
+    "Số khách vượt sức chứa.",
+  );
   const start = date(x.date, x.time),
     round = x.tripType === "round";
   if (round)
@@ -262,6 +266,7 @@ export async function api(req, env) {
       path = url.pathname.slice(5),
       db = env.DB,
       now = Date.now();
+    check(url.protocol === "https:", "Cần kết nối HTTPS.", 403);
     check(req.method === "POST", "Cần gửi biểu mẫu.", 405);
     check(
       req.headers.get("Origin") === url.origin &&
