@@ -56,6 +56,11 @@ test("Current live fares retain 74 distinct pairs and all 148 server prices", as
 test("Reject invalid requests, validate times in Vietnam, quote returns separately", () => {
   for (const invalid of [
     { pax: 5 },
+    { pax: ["2"] },
+    { pax: [2] },
+    { pax: true },
+    { pax: 2.5 },
+    { pax: null },
     { date: "2025-02-29" },
     { date: "2000-01-01" },
     { date: [x.date] },
@@ -79,6 +84,26 @@ test("Reject invalid requests, validate times in Vietnam, quote returns separate
     null,
   );
 });
+test("API rejects insecure transport and untrusted origins before database access", async () => {
+  for (const [url, origin, method, type, status] of [
+    ["http://local.test", "http://local.test", "POST", "application/json", 403],
+    ["https://local.test", "https://other.test", "POST", "application/json", 403],
+    ["https://local.test", "https://local.test", "POST", "text/plain", 403],
+    ["https://local.test", "https://local.test", "GET", "application/json", 405],
+  ]) {
+    const request = new Request(url + "/api/book", {
+      method,
+      headers: { origin, "Content-Type": type },
+      ...(method === "POST" ? { body: JSON.stringify(x) } : {}),
+    });
+    const response = await api(request, {});
+    assert.equal(response.status, status);
+    assert.match(response.headers.get("Cache-Control"), /no-store/);
+  }
+  assert.equal(booking({ ...x, pax: 2 }).data.pax, "2");
+  assert.equal(booking({ ...x, pax: "2" }).data.pax, "2");
+});
+
 test("D1, one-time setup, duplicate submission, private history, dispatch, QR, revenue", async () => {
   globalThis.fetch = async (url, opt) => {
     assert.equal(url, "https://hatung-booking.pages.dev/api/booking");
