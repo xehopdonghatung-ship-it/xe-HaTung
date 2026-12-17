@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { contentPages } from '../src/pages.js';
@@ -55,4 +56,25 @@ test('Public pages have unique metadata, canonical, schema, sitemap and slash re
   const head = await worker.fetch(new Request('https://hatungxehopdong.com/missing',{method:'HEAD'}),{});
   assert.equal(head.status,404);
   assert.equal(await head.text(),'');
+});
+
+test('Homepage booking CTA records exactly one event and strips personal data', () => {
+  const listeners = {};
+  const window = {};
+  runInNewContext(readFileSync('public/analytics.js', 'utf8'), {
+    window,
+    location: {hostname:'hatungxehopdong.com',origin:'https://hatungxehopdong.com',pathname:'/',search:'?phone=private',hash:'#private'},
+    document: {title:'Hà Tùng',referrer:'https://example.org/private?secret=1',addEventListener:(event,fn)=>{listeners[event]=fn;}},
+    URL
+  });
+  assert.match(readFileSync('src/ui.js','utf8'), /data-act="home-book"/);
+  listeners.click({target:{closest:selector=>selector.includes('[data-act="home-book"]')?{}:null}});
+  const clicks=window.dataLayer.filter(x=>x[0]==='event' && x[1]==='booking_click');
+  assert.equal(clicks.length,1);
+  window.htTrack('generate_lead',{currency:'VND',value:500000,phone:'private',name:'private'});
+  const lead=window.dataLayer.find(x=>x[0]==='event' && x[1]==='generate_lead')[2];
+  assert.equal(lead.value,500000);
+  assert.equal(lead.page_location,'https://hatungxehopdong.com/');
+  assert.equal(lead.page_referrer,'https://example.org');
+  assert.ok(!JSON.stringify(lead).includes('private'));
 });
