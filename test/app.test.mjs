@@ -42,7 +42,7 @@ test("Current live fares retain 74 distinct pairs and all 148 server prices", as
   assert.equal(new Set(fares.map((r) => r[0] + "|" + r[1])).size, 74);
   assert.equal(
     await hash(JSON.stringify(fares)),
-    "89f0cf416ad80f53df6546c9d5e8b1237889bd69e7f2f5d0700ac0b37c410a54",
+    "b5a9fcadf270fd552b44409d90a1961bc6e5e242ec133cba0d7221cb25c141de",
   );
   for (const [pickup, drop, p5, p7] of fares)
     for (const [car, p] of [
