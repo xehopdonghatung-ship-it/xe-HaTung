@@ -58,6 +58,7 @@ function clean(x, n, required = false) {
   return t;
 }
 function date(d, t) {
+  check(typeof d === "string" && typeof t === "string", "Chọn đủ ngày và giờ.");
   const s = d + "T" + t;
   check(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s), "Chọn đủ ngày và giờ.");
   const a = Date.parse(s + ":00+07:00");

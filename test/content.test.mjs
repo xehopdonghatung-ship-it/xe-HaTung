@@ -55,3 +55,9 @@ test('All six route stories use real local photos with credits and retain the co
  assert.ok(home.includes('class="journey-grid"'));
  assert.ok(home.includes('class="site-footer"'));
 });
+
+test("Admin order summary treats customer-entered route names as plain text",()=>{
+ const admin=readFileSync("src/admin.js","utf8");
+ assert.ok(admin.includes("${txt(x.pickup)} → ${txt(x.drop)}<small>"));
+ assert.ok(!admin.includes("${x.pickup} → ${x.drop}<small>"));
+});
