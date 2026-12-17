@@ -16,7 +16,7 @@ window.htTrack('page_view');
 document.addEventListener('click',e=>{
   const a=e.target.closest('a');
   if(a?.getAttribute('href')?.startsWith('tel:')) window.htTrack('click_to_call');
-  if(a?.getAttribute('href')?.includes('#book') || e.target.closest('[data-route],[data-act="see"],[data-car]')) window.htTrack('booking_click');
+  if(a?.getAttribute('href')?.includes('#book') || e.target.closest('[data-route],[data-act="see"],[data-act="home-book"],[data-car]')) window.htTrack('booking_click');
 });
 
 })();
