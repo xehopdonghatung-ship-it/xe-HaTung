@@ -69,7 +69,7 @@ const delivery = {
 };
 function orderForm(o) {
   const x = o.data;
-  return `<details><summary>${o.test ? "KIỂM TRA · " : ""}${x.pickup} → ${x.drop}<small>${vi(x.date)} · ${x.time} · ${txt(x.name)} · ${money(o.price)} · ${statusName[o.status]} ${o.paid ? "· Đã thu" : ""}</small><small class="${o.delivery === "sent" ? "" : "warning"}">Telegram · ${delivery[o.delivery]} · ${model.drivers.find((d) => d.id === o.driver) ? txt(model.drivers.find((d) => d.id === o.driver).name) : "Chưa phân xe"}</small></summary>
+  return `<details><summary>${o.test ? "KIỂM TRA · " : ""}${txt(x.pickup)} → ${txt(x.drop)}<small>${vi(x.date)} · ${x.time} · ${txt(x.name)} · ${money(o.price)} · ${statusName[o.status]} ${o.paid ? "· Đã thu" : ""}</small><small class="${o.delivery === "sent" ? "" : "warning"}">Telegram · ${delivery[o.delivery]} · ${model.drivers.find((d) => d.id === o.driver) ? txt(model.drivers.find((d) => d.id === o.driver).name) : "Chưa phân xe"}</small></summary>
 <form class="stack" data-form="update" data-id="${o.id}"><code>${o.id}</code><b>${txt(x.name)} · <a href="tel:${txt(phone(x.phone))}">${txt(x.phone)}</a></b><p>Xe ${x.car} chỗ · ${x.pax} khách ${x.flight ? " · " + txt(x.flight) : ""} ${x.tripType === "round" ? " · Về " + vi(x.returnDate) + " " + x.returnTime : ""}</p><div>Đón tại ${txt(x.from)}<br>Trả tại ${txt(x.to)}<br>${txt(x.note)}</div>${linkMap(x.pickup, x.drop)}
 <label class="field">Trạng thái<select name="status">${Object.entries(
     statusName,
