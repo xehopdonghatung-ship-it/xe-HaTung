@@ -28,19 +28,23 @@ self.addEventListener("fetch", (e) => {
     return;
   e.respondWith(
     (async () => {
-      const cache = await caches.open(VERSION),
+      // Cache is an optimization, never a prerequisite for a live request.
+      const cache = await caches.open(VERSION).catch(() => null),
         p = u.pathname;
+      const cached = async () => cache
+        ? cache.match(p).catch(() => undefined)
+        : undefined;
       if (p.startsWith("/img/") || p.endsWith(".woff2")) {
-        const v = await cache.match(p);
+        const v = await cached();
         if (v) return v;
       }
       try {
         const res = await fetch(e.request);
-        if (res.ok && res.type === "basic" && !u.search)
-          await cache.put(p, res.clone());
+        if (cache && res.ok && res.type === "basic" && !u.search)
+          await cache.put(p, res.clone()).catch(() => {});
         return res;
       } catch {
-        return (await cache.match(p)) || Response.error();
+        return (await cached()) || Response.error();
       }
     })(),
   );
