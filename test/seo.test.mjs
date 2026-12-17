@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { contentPages } from '../src/pages.js';
+import { fares, quoteMoney } from '../src/common.js';
 import { execFileSync } from 'node:child_process';
 test('Public pages have unique metadata, canonical, schema, sitemap and slash redirects', async () => {
   execFileSync(process.execPath, ['build.mjs']);
@@ -35,6 +36,22 @@ test('Public pages have unique metadata, canonical, schema, sitemap and slash re
   assert.equal(api.status,405); assert.equal(api.headers.get('location'),null);
   for(const route of contentPages.filter(x=>x.path.startsWith('/xe-'))){
     assert.match(body(route.path),/data-route="\d+"/);
+  }
+  for(const [from,to,path,reverse] of [
+    ['Sân bay Cam Ranh','Phan Rang','/xe-san-bay-cam-ranh-phan-rang','/xe-phan-rang-san-bay-cam-ranh'],
+    ['Phan Rang','Sân bay Cam Ranh','/xe-phan-rang-san-bay-cam-ranh','/xe-san-bay-cam-ranh-phan-rang']
+  ]){
+    const fare=fares.find(r=>r[0]===from&&r[1]===to);
+    const html=body(path);
+    const intro=html.match(/<h1>[^<]+<\/h1><p>(.*?)<\/p>/)[1];
+    assert.ok(intro.includes(quoteMoney(fare[2])));
+    assert.ok(intro.includes(quoteMoney(fare[3])));
+    assert.match(intro,/tham khảo một chiều/);
+    assert.ok(html.includes('href="'+reverse+'"'));
+    assert.ok(html.includes('data-route="'+fares.indexOf(fare)+'"'));
+    assert.ok(html.includes('/img/xe-thuc-te-960-86b3e98d.webp'));
+    assert.ok(files['/img/xe-thuc-te-960-86b3e98d.webp']);
+    assert.ok(files['/img/xe-thuc-te-480-4796c0a6.webp']);
   }
   assert.ok(body('/').includes('sameAs'));
   assert.ok(!sitemap.includes('quan-tri'));
