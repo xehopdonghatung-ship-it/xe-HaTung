@@ -566,7 +566,8 @@ document.addEventListener("submit", async (e) => {
     trip.to = trip.to?.trim() || trip.drop;
     trip.id ||= uuid();
     booked = await post("book", trip);
-    if (booked.delivery === "sent" && !booked.test) window.htTrack?.("generate_lead", {currency:"VND"});
+    // Analytics must never turn an accepted booking into a UI error.
+    try { window.htTrackBookingLead?.(booked); } catch {}
     for (let k of ["name", "phone", "from", "to", "flight", "note", "id"])
       delete trip[k];
     if (f.id === "order") {
