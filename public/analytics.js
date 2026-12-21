@@ -5,7 +5,7 @@ if (location.hostname !== 'hatungxehopdong.com') return;
 window.dataLayer = window.dataLayer || [];
 function gtag(){window.dataLayer.push(arguments);}
 function attributionLocation() {
-  const current = new URL(location.href);
+  const current = new URL(location.href || (location.origin + location.pathname + (location.search || '')));
   const safe = new URL(current.origin + current.pathname);
   for (const key of ['gclid','gbraid','wbraid']) {
     const values = current.searchParams.getAll(key);
