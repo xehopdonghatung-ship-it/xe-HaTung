@@ -54,7 +54,7 @@ async function fill(page,name,phone){
  await f.locator('[name="date"]').fill(future());
  await f.locator('[name="time"]').fill('12:00');
  await f.locator('button[type="submit"]').click();
- await page.waitForURL('**/#done');
+ await page.waitForURL(url=>url.hash==='#done');
 }
 async function layout(page,width,marker){
  const viewport=await page.evaluate(()=>({w:window.innerWidth,scroll:document.documentElement.scrollWidth,form:document.querySelector('#order')?.getBoundingClientRect().width??null}));
