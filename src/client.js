@@ -565,8 +565,11 @@ document.addEventListener("submit", async (e) => {
     trip.from = trip.from?.trim() || trip.pickup;
     trip.to = trip.to?.trim() || trip.drop;
     trip.id ||= uuid();
-    booked = await post("book", trip);
-    if (booked.delivery === "sent" && !booked.test) window.htTrack?.("generate_lead", {currency:"VND"});
+    let attribution = "unknown";
+    try { attribution = window.htGetBookingAttribution?.() || "unknown"; } catch {}
+    booked = await post("book", {...trip, attribution});
+    // Analytics must never turn an accepted booking into a UI error.
+    try { if (booked?.conversionEligible === true) window.htTrackBookingLead?.(booked); } catch {}
     for (let k of ["name", "phone", "from", "to", "flight", "note", "id"])
       delete trip[k];
     if (f.id === "order") {
@@ -599,3 +602,4 @@ try {
 view();
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
+

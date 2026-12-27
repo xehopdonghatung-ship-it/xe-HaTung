@@ -1,0 +1,24 @@
+name: Independent airport staging QA
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  staging-browser:
+    if: github.event.pull_request.head.ref == 'fix/airport-conversion-csp-20261221'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@latest
+      - run: npx playwright install --with-deps chromium
+      - run: node test/browser-staging.mjs

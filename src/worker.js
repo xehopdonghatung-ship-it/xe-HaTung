@@ -47,6 +47,11 @@ export default {
       });
     }
     const [mime, data, etag] = asset;
+    // Only public HTML runs the Google tag. Keep admin and non-HTML CSP unchanged.
+    const analyticsPage = mime.startsWith("text/html") && !p.startsWith("/quan-tri");
+    const googleConnect = analyticsPage
+      ? " https://analytics.google.com https://www.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net"
+      : "";
     const headers = {
       "Content-Type": mime,
       "X-Content-Type-Options": "nosniff",
@@ -54,7 +59,7 @@ export default {
       "Referrer-Policy": "no-referrer",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
       "Content-Security-Policy":
-        "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com",
+        "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com" + googleConnect,
       "Cache-Control":
         /-[a-f0-9]{8}\.webp$/.test(p) ? "public,max-age=31536000,immutable" :
         p.startsWith("/img/") || p.endsWith(".woff2")
