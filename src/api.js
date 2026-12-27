@@ -1,5 +1,7 @@
 import { fares, phone, idOK, isoVN, payload, statusName } from "./common.js";
 const uuid = () => crypto.randomUUID();
+const SOURCE_CODES = new Set(["maps_phan_rang","maps_cam_lam","facebook_organic","facebook_airport","tiktok_organic","zalo","whatsapp","offline_qr","google_ads","meta_ads"]);
+export const normalizeBookingSource = v => typeof v === "string" && SOURCE_CODES.has(v) ? v : "unknown";
 const json = (d, code = 200, h = {}) =>
   Response.json(d, {
     status: code,
@@ -121,7 +123,7 @@ export async function notify(
   detail = {},
   origin = "https://hatung-booking.pages.dev",
 ) {
-  const { from, to, ...message } = data;
+  const { from, to, source: _source, ...message } = data;
   message.note = ["Đón tại " + from, "Trả tại " + to, data.note]
     .filter(Boolean)
     .join(" • ");
@@ -371,7 +373,7 @@ export async function api(req, env) {
           "Mã yêu cầu đã dùng.",
           409,
         );
-        return json(summary(old));
+        return json({...summary(old), conversionEligible:false});
       }
       await limit("phone", 4, data.phone);
       const test = Number(
@@ -385,14 +387,15 @@ export async function api(req, env) {
         fp,
         device,
         isoVN(start),
-        raw,
+        JSON.stringify({...data, source: normalizeBookingSource(x.attribution)}),
         price,
         now,
         test,
       );
       check(add.meta.changes, "Đang xử lý yêu cầu. Hãy xem Chuyến đi.", 409);
       await deliver(data.id, data);
-      return json(summary(await order(data.id)), 201);
+      const final = await order(data.id);
+      return json({...summary(final), conversionEligible: final.delivery === "sent" && !final.test}, 201);
     }
     if (path === "history" || path === "trip" || path === "qr") {
       await limit("lookup", 50);
@@ -653,3 +656,4 @@ export async function api(req, env) {
     );
   }
 }
+
