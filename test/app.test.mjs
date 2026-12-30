@@ -126,7 +126,8 @@ test("D1, one-time setup, duplicate submission, private history, dispatch, QR, r
   let r = await submit("book", x, 201);
   assert.equal(r.price, 500000);
   assert.equal(r.delivery, "sent");
-  await submit("book", x);
+  assert.equal(r.conversionEligible,true);
+  assert.equal((await submit("book", x)).conversionEligible,false);
   assert.equal(sent, 1);
   await submit("book", { ...x, pax: 3 }, 409);
   assert.equal(
@@ -256,4 +257,29 @@ test("Custom routes keep contact and addresses and never accept a client price",
   assert.equal(result.data.phone, x.phone);
   assert.equal(result.data.from, x.from);
   assert.equal(result.data.to, x.to);
+});
+
+test("Only first successful non-test booking is conversion eligible; mock test, failed and replay are not", async () => {
+  let calls=0, fail=false;
+  const db2=testDb();
+  globalThis.fetch=async(url,opt)=>{
+    calls++;
+    if(fail)return new Response("",{status:503});
+    return Response.json({ok:true,state:"sent",requestId:JSON.parse(opt.body).id});
+  };
+  const post=async(data)=>{
+    const response=await api(new Request(origin+"/api/book",{method:"POST",headers:{"Content-Type":"application/json",origin},body:JSON.stringify(data)}),{DB:db2});
+    assert.ok([200,201].includes(response.status));
+    return await response.json();
+  };
+  let real={...x,id:crypto.randomUUID(),device:crypto.randomUUID(),phone:"0900000001"};
+  assert.equal((await post(real)).conversionEligible,true);
+  assert.equal((await post(real)).conversionEligible,false);
+  let demo={...x,id:crypto.randomUUID(),device:crypto.randomUUID(),name:"KIỂM TRA – KHÔNG ĐIỀU XE",phone:"0000000000"};
+  assert.equal((await post(demo)).conversionEligible,false);
+  fail=true;
+  let failing={...x,id:crypto.randomUUID(),device:crypto.randomUUID(),phone:"0900000002"};
+  assert.equal((await post(failing)).conversionEligible,false);
+  assert.equal((await post(failing)).conversionEligible,false);
+  assert.equal(calls,3);
 });

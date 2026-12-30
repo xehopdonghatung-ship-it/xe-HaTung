@@ -47,6 +47,12 @@ export default {
       });
     }
     const [mime, data, etag] = asset;
+    const analyticsPage=mime.startsWith("text/html")&&!p.startsWith("/quan-tri");
+    // Google-documented GA/Ads endpoints, restricted to explicit hosts; no GTM container.
+    const googleImg=analyticsPage?" https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://www.google.com https://www.google.com.vn https://pagead2.googlesyndication.com":"";
+    const googleScript=analyticsPage?" https://www.googleadservices.com https://www.google.com":"";
+    const googleConnect=analyticsPage?" https://www.googletagmanager.com https://analytics.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://ad.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.com.vn":"";
+    const googleFrame=analyticsPage?"; frame-src https://www.googletagmanager.com":"";
     const headers = {
       "Content-Type": mime,
       "X-Content-Type-Options": "nosniff",
@@ -54,7 +60,7 @@ export default {
       "Referrer-Policy": "no-referrer",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
       "Content-Security-Policy":
-        "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com",
+        "default-src 'self'; img-src 'self' data:"+googleImg+"; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com"+googleScript+"; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com"+googleConnect+googleFrame,
       "Cache-Control":
         /-[a-f0-9]{8}\.webp$/.test(p) ? "public,max-age=31536000,immutable" :
         p.startsWith("/img/") || p.endsWith(".woff2")

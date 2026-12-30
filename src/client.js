@@ -566,7 +566,7 @@ document.addEventListener("submit", async (e) => {
     trip.to = trip.to?.trim() || trip.drop;
     trip.id ||= uuid();
     booked = await post("book", trip);
-    if (booked.delivery === "sent" && !booked.test) window.htTrack?.("generate_lead", {currency:"VND"});
+    if (booked.conversionEligible === true && booked.delivery === "sent" && !booked.test) window.htTrack?.("generate_lead", {currency:"VND",eligible:true});
     for (let k of ["name", "phone", "from", "to", "flight", "note", "id"])
       delete trip[k];
     if (f.id === "order") {
