@@ -371,7 +371,7 @@ export async function api(req, env) {
           "Mã yêu cầu đã dùng.",
           409,
         );
-        return json(summary(old));
+        return json({...summary(old),conversionEligible:false});
       }
       await limit("phone", 4, data.phone);
       const test = Number(
@@ -392,7 +392,8 @@ export async function api(req, env) {
       );
       check(add.meta.changes, "Đang xử lý yêu cầu. Hãy xem Chuyến đi.", 409);
       await deliver(data.id, data);
-      return json(summary(await order(data.id)), 201);
+      const final = await order(data.id);
+      return json({...summary(final),conversionEligible:final.delivery==="sent"&&!final.test}, 201);
     }
     if (path === "history" || path === "trip" || path === "qr") {
       await limit("lookup", 50);
